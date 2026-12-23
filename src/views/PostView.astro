@@ -1,20 +1,23 @@
 ---
+import type { GetStaticPathsOptions } from 'astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import { getImage, Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
-import { routes, useTranslations, type Locale } from '@/i18n';
+import { localeOfPath, routes, useTranslations, type Locale } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { postTransition } from '@/lib/content';
+import { postPaths, postTransition } from '@/lib/content';
 import { formatDate } from '@/lib/format';
 import { postSchema } from '@/lib/schema';
 
+export const getStaticPaths = ({ routePattern }: GetStaticPathsOptions) => postPaths(localeOfPath(routePattern));
+
 interface Props {
-  locale: Locale;
   post: CollectionEntry<'blog'>;
   alternates: Partial<Record<Locale, string>>;
 }
 
-const { locale, post, alternates } = Astro.props;
+const { post, alternates } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
 const { title, description, published, updated, author, cover } = post.data;
 const t = useTranslations(locale).blog;
 const { Content } = await render(post);

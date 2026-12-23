@@ -37,7 +37,7 @@ const en: Dictionary = {
       {
         title: 'API',
         text: 'The contact form sends email through Resend, even without JavaScript.',
-        file: 'src/pages/api/',
+        file: 'src/endpoints/',
       },
       {
         title: 'Design system',
@@ -65,6 +65,7 @@ const en: Dictionary = {
     title: 'Contact',
     description: 'Write to us using the form.',
     lead: 'Tell us what you need and we will reply by email.',
+    leadWithoutForm: 'Get in touch using the details below.',
     name: 'Name',
     email: 'Email address',
     message: 'Message',

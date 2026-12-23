@@ -1,23 +1,26 @@
 ---
 import ContactDetails from '@/components/sections/ContactDetails.astro';
 import ContactForm from '@/components/forms/ContactForm.astro';
-import { routes, useTranslations, type Locale } from '@/i18n';
+import { site } from '@/config/site';
+import { localeOfPath, routes, useTranslations } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
-interface Props {
-  locale: Locale;
-}
-
-const { locale } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
 const t = useTranslations(locale).contact;
+const hasForm = site.features.contactForm;
 ---
 
-<BaseLayout locale={locale} title={t.title} description={t.description} alternates={routes.contact}>
+<BaseLayout
+  locale={locale}
+  title={t.title}
+  description={hasForm ? t.description : t.leadWithoutForm}
+  alternates={routes.contact}
+>
   <div class="section container stack">
     <h1>{t.title}</h1>
-    <p class="lead">{t.lead}</p>
-    <div class="contact">
-      <ContactForm locale={locale} />
+    <p class="lead">{hasForm ? t.lead : t.leadWithoutForm}</p>
+    <div class:list={['contact', { 'contact--split': hasForm }]}>
+      {hasForm && <ContactForm locale={locale} />}
       <ContactDetails locale={locale} />
     </div>
   </div>
@@ -29,8 +32,10 @@ const t = useTranslations(locale).contact;
     gap: var(--space-2xl);
     width: 100%;
 
-    @include from($bp-lg) {
-      grid-template-columns: 2fr 1fr;
+    &--split {
+      @include from($bp-lg) {
+        grid-template-columns: 2fr 1fr;
+      }
     }
   }
 </style>

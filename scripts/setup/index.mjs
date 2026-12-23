@@ -1,18 +1,19 @@
 /**
  * Beállító varázsló.
- *   npm run setup                          kérdésekkel
+ *   npm run setup                          minden kérdéssel
+ *   npm run features                       csak a kapcsolók: nyelvek, blog, e-mail-küldés
  *   npm run setup -- --answers valasz.json kérdések nélkül (ügynöknek, CI-nek)
  *   --if-needed                            az npm run dev hívja: csak friss projektben, terminálban kérdez
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import * as p from '@clack/prompts';
-import { applySetup, readState } from './apply.mjs';
+import { applySetup, readSite } from './apply.mjs';
 
 const root = process.cwd();
 const SKIP_FILE = '.setup-skipped';
 const args = process.argv.slice(2);
-const state = readState(root);
-const fresh = state.site.name === 'Astro Starter';
+const site = readSite(root);
+const fresh = site.name === 'Astro Starter';
 
 const answersFile = args.includes('--answers') ? args[args.indexOf('--answers') + 1] : undefined;
 if (answersFile) {
@@ -42,6 +43,38 @@ const ask = async (prompt) => {
 const optional = async (/** @type {string} */ message, /** @type {string} */ initialValue, validate = undefined) =>
   ((await ask(p.text({ message: `${message} (üresen hagyható)`, initialValue, validate }))) ?? '').trim();
 
+/** A kapcsolható részek egy listában. A kikapcsolt rész fájljai megmaradnak, ezért bármikor visszakapcsolható. */
+const askFeatures = async () => {
+  const selected = await ask(
+    p.multiselect({
+      message: 'Mi kell ebbe a projektbe? (szóköz: ki- és bekapcsolás, Enter: tovább)',
+      required: false,
+      initialValues: [
+        ...(site.languages.includes('en') ? ['en'] : []),
+        ...Object.keys(site.features).filter((key) => site.features[key]),
+      ],
+      options: [
+        { value: 'contactForm', label: 'Kapcsolati űrlap e-mail-küldéssel', hint: 'Resend-fiók kell hozzá' },
+        { value: 'blog', label: 'Blog', hint: 'cikkek és RSS' },
+        { value: 'en', label: 'Angol nyelv' },
+        { value: 'designSystem', label: 'Design system oldal', hint: 'élesítés előtt érdemes kikapcsolni' },
+      ],
+    }),
+  );
+  const languages = site.languages.filter((/** @type {string} */ language) => language !== 'en');
+  return {
+    languages: selected.includes('en') ? [...languages, 'en'] : languages,
+    features: Object.fromEntries(Object.keys(site.features).map((key) => [key, selected.includes(key)])),
+  };
+};
+
+if (args.includes('--features')) {
+  p.intro('Funkciók ki- és bekapcsolása');
+  await applySetup(root, await askFeatures());
+  p.outro('Kész. A futó fejlesztői szerver magától újraindul.');
+  process.exit(0);
+}
+
 p.intro('Új oldal beállítása');
 
 if (automatic) {
@@ -62,13 +95,13 @@ if (automatic) {
   }
 }
 
-const { organization } = state.site;
+const { organization } = site;
 
 const name = (
   await ask(
     p.text({
       message: 'Az oldal vagy cég neve',
-      initialValue: fresh ? '' : state.site.name,
+      initialValue: fresh ? '' : site.name,
       validate: (value) => (value?.trim() ? undefined : 'A név kötelező.'),
     }),
   )
@@ -78,7 +111,7 @@ const domain = await ask(
   p.text({
     message: 'Domain',
     placeholder: 'pelda.hu',
-    initialValue: fresh ? '' : state.site.url.replace('https://', ''),
+    initialValue: fresh ? '' : site.url.replace('https://', ''),
     validate: (value) =>
       !value || /^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}\/?$/i.test(value.trim())
         ? undefined
@@ -113,27 +146,12 @@ const city = await optional('Település', organization.city);
 const postalCode = city ? await optional('Irányítószám', organization.postalCode) : '';
 const street = city ? await optional('Utca, házszám', organization.street) : '';
 
-const english = state.hasEnglish
-  ? await ask(
-      p.select({
-        message: 'Nyelvek',
-        initialValue: true,
-        options: [
-          { value: true, label: 'Magyar és angol' },
-          { value: false, label: 'Csak magyar', hint: 'az angol fájlok törlődnek' },
-        ],
-      }),
-    )
-  : false;
-
-const blog = state.hasBlog
-  ? await ask(p.confirm({ message: 'Kell blog?', active: 'Igen', inactive: 'Nem', initialValue: true }))
-  : false;
+const { languages, features } = await askFeatures();
 
 const colorScheme = await ask(
   p.select({
     message: 'Világos vagy sötét?',
-    initialValue: state.site.colorScheme,
+    initialValue: site.colorScheme,
     options: [
       { value: 'light dark', label: 'Mindkettő', hint: 'a látogató rendszerbeállítását követi' },
       { value: 'light', label: 'Mindig világos' },
@@ -162,32 +180,24 @@ p.note(
   [
     `Név: ${name}`,
     `Domain: ${host || 'még nincs'}`,
-    `Nyelvek: ${english ? 'magyar és angol' : 'magyar'}`,
-    `Blog: ${blog ? 'igen' : 'nem'}`,
+    `Nyelvek: ${languages.join(', ')}`,
+    `E-mail-küldés: ${features.contactForm ? 'igen' : 'nem'}`,
+    `Blog: ${features.blog ? 'igen' : 'nem'}`,
     `Márkaszín: ${brand || 'marad a mostani'}`,
   ].join('\n'),
   'Összegzés',
 );
-const removes = [state.hasEnglish && !english && 'az angol', state.hasBlog && !blog && 'a blogos'].filter(Boolean);
-const message = removes.length > 0 ? `Mehet? Ez törli ${removes.join(' és ')} fájlokat.` : 'Mehet?';
-if (!(await ask(p.confirm({ message, active: 'Igen', inactive: 'Nem' })))) stop();
+if (!(await ask(p.confirm({ message: 'Mehet?', active: 'Igen', inactive: 'Nem' })))) stop();
 
 await applySetup(root, {
   name,
   url: host ? `https://${host}` : 'https://example.com',
   colorScheme,
-  organizationType,
-  email,
-  phone,
-  postalCode,
-  city,
-  street,
-  english,
-  blog,
+  languages,
+  features,
+  organization: { type: organizationType, email, phone, postalCode, city, street },
   ...(brand && { brand: brand.startsWith('#') ? brand : `#${brand}` }),
   corners,
 });
 
-p.outro(
-  'Kész. Az eredmény a /design-system/ oldalon látszik, a hátralévő teendőket az npm run check:launch sorolja fel.',
-);
+p.outro('Kész. Funkciók ki- és bekapcsolása később: npm run features. Hátralévő teendők: npm run check:launch.');

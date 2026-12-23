@@ -95,12 +95,23 @@ function untilReadable(
   return result;
 }
 
+/** A sablon eredeti színei. Rögzítettek, hogy a varázsló sokadik futása is ugyanazt az eredményt adja. @type {Record<string, Pair>} */
+const base = {
+  bg: { light: '#ffffff', dark: '#0e1630' },
+  surface: { light: '#eef2fb', dark: '#17213f' },
+  text: { light: '#131a33', dark: '#eef2fb' },
+  'text-muted': { light: '#4c5675', dark: '#aeb9d8' },
+  line: { light: '#c9d2e8', dark: '#34416b' },
+  control: { light: '#7280a5', dark: '#7f8dbd' },
+  accent: { light: '#1f45c4', dark: '#9db4ff' },
+  danger: { light: '#b3261e', dark: '#ffb4ab' },
+};
+
 /**
  * @param {string} brand hatjegyű hex szín
- * @param {Record<string, Pair>} base a sablon jelenlegi színei
  * @returns {Record<string, Pair>}
  */
-export function buildPalette(brand, base) {
+export function buildPalette(brand) {
   const [, brandChroma, hue] = toOklch(brand);
   const strength = Math.min(1, brandChroma / 0.12);
   const tint = (/** @type {string} */ hex) => {

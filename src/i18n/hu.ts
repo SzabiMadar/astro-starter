@@ -39,7 +39,7 @@ const hu = {
       {
         title: 'API',
         text: 'A kapcsolati űrlap a Resenden át küld levelet, JavaScript nélkül is.',
-        file: 'src/pages/api/',
+        file: 'src/endpoints/',
       },
       {
         title: 'Design system',
@@ -67,6 +67,7 @@ const hu = {
     title: 'Kapcsolat',
     description: 'Írj nekünk az űrlapon.',
     lead: 'Írd meg, miben segíthetünk, és e-mailben válaszolunk.',
+    leadWithoutForm: 'Keress minket az alábbi elérhetőségek egyikén.',
     name: 'Név',
     email: 'E-mail-cím',
     message: 'Üzenet',

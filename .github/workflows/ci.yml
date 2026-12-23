@@ -31,9 +31,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { english: true, blog: false, brand: '#ffd400', corners: sharp }
-          - { english: false, blog: true, brand: '#0f766e', corners: round }
-          - { english: false, blog: false, brand: '#b45309', corners: soft }
+          - {
+              languages: '["hu","en"]',
+              contactForm: false,
+              blog: true,
+              designSystem: true,
+              brand: '#ffd400',
+              corners: sharp,
+            }
+          - {
+              languages: '["hu"]',
+              contactForm: true,
+              blog: false,
+              designSystem: true,
+              brand: '#0f766e',
+              corners: round,
+            }
+          - {
+              languages: '["hu"]',
+              contactForm: false,
+              blog: false,
+              designSystem: false,
+              brand: '#b45309',
+              corners: soft,
+            }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,14 +68,13 @@ jobs:
             "name": "Próba Kft.",
             "url": "https://proba.example",
             "colorScheme": "light dark",
-            "organizationType": "LocalBusiness",
-            "email": "info@proba.example",
-            "phone": "+36 1 234 5678",
-            "postalCode": "1000",
-            "city": "Mintaváros",
-            "street": "Minta utca 1.",
-            "english": ${{ matrix.english }},
-            "blog": ${{ matrix.blog }},
+            "languages": ${{ matrix.languages }},
+            "features": {
+              "contactForm": ${{ matrix.contactForm }},
+              "blog": ${{ matrix.blog }},
+              "designSystem": ${{ matrix.designSystem }}
+            },
+            "organization": { "type": "LocalBusiness", "email": "info@proba.example", "phone": "+36 1 234 5678" },
             "brand": "${{ matrix.brand }}",
             "corners": "${{ matrix.corners }}"
           }

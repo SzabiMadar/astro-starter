@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { defaultLocale, locales } from '../i18n/config';
 import data from './site.json' with { type: 'json' };
 
 /**
@@ -13,7 +14,17 @@ const schema = z.object({
   url: z.url().refine((url) => !url.endsWith('/'), 'Záró perjel nélkül add meg.'),
   /** 'light dark' = a látogató rendszerbeállítását követi; 'light' vagy 'dark' = rögzített. */
   colorScheme: z.enum(['light dark', 'light', 'dark']),
-  features: z.object({ blog: z.boolean() }),
+  /** A bekapcsolt nyelvek. A kikapcsolt nyelv fájljai a projektben maradnak, de nem készül belőlük oldal. */
+  languages: z
+    .array(z.enum(locales))
+    .refine((list) => list.includes(defaultLocale), `Az alapértelmezett nyelv (${defaultLocale}) nem kapcsolható ki.`),
+  /** Kapcsolók: npm run features. Mit kapcsolnak: config/pages.ts. */
+  features: z.object({
+    blog: z.boolean(),
+    /** Kapcsolati űrlap e-mail-küldéssel. Kikapcsolva a Kapcsolat oldalon csak az elérhetőségek látszanak. */
+    contactForm: z.boolean(),
+    designSystem: z.boolean(),
+  }),
   organization: z.object({
     /** schema.org típus, például Organization, LocalBusiness, LegalService, LodgingBusiness, Restaurant. */
     type: z.string().min(1),

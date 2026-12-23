@@ -1,6 +1,6 @@
 ---
 import { site } from '@/config/site';
-import { defaultLocale, localeMeta, locales, useTranslations, type Locale } from '@/i18n';
+import { defaultLocale, localeMeta, useTranslations, type Locale } from '@/i18n';
 import { feedPath } from '@/lib/feed';
 import { serializeSchema, siteSchema } from '@/lib/schema';
 
@@ -29,7 +29,9 @@ const {
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const canonical = absolute(Astro.url.pathname);
 const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
-const versions = locales.flatMap((code) => (alternates[code] ? [{ code, href: absolute(alternates[code]) }] : []));
+const versions = site.languages.flatMap((code) =>
+  alternates[code] ? [{ code, href: absolute(alternates[code]) }] : [],
+);
 const xDefault = alternates[defaultLocale];
 ---
 

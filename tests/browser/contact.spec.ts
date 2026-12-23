@@ -1,8 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { site } from '../../src/config/site';
 import { useTranslations } from '../../src/i18n/index';
 import { routes } from '../../src/i18n/routes';
 
 const t = useTranslations('hu').contact;
+
+test.skip(!site.features.contactForm, 'A kapcsolati űrlap ki van kapcsolva.');
 
 const fill = async (page: Page, email: string, message: string) => {
   await page.goto(routes.contact.hu);

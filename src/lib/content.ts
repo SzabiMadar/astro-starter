@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { defaultLocale, locales, routes, type Locale } from '@/i18n';
+import { site } from '@/config/site';
+import { defaultLocale, routes, type Locale } from '@/i18n';
 import { alternatesOf, parseId } from './entries';
 
 type Post = CollectionEntry<'blog'>;
@@ -37,7 +38,7 @@ export const findPage = async (locale: Locale, translationKey: string) =>
 
 /** getStaticPaths a [slug] útvonalakhoz: egy nyelv összes cikke a nyelvi párjaival. */
 export async function postPaths(locale: Locale) {
-  const all = (await Promise.all(locales.map(getPosts))).flat();
+  const all = (await Promise.all(site.languages.map(getPosts))).flat();
   return all.filter(inLocale(locale)).map((post) => ({
     params: { slug: parseId(post.id).slug },
     props: { post, alternates: alternatesOf(post, all, postPath) },
@@ -45,7 +46,7 @@ export async function postPaths(locale: Locale) {
 }
 
 export async function pagePaths(locale: Locale) {
-  const all = (await Promise.all(locales.map(getPages))).flat();
+  const all = (await Promise.all(site.languages.map(getPages))).flat();
   return all.filter(inLocale(locale)).map((page) => ({
     params: { page: parseId(page.id).slug },
     props: { page, alternates: alternatesOf(page, all, pagePath) },

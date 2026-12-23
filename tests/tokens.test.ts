@@ -24,7 +24,7 @@ describe('színek', () => {
     const channel = ['00', '40', '80', 'bf', 'ff'];
     const brands = channel.flatMap((r) => channel.flatMap((g) => channel.map((b) => `#${r}${g}${b}`)));
     for (const brand of brands) {
-      const palette = buildPalette(brand, colors);
+      const palette = buildPalette(brand);
       expect(Object.keys(palette).sort()).toEqual(Object.keys(colors).sort());
       expect(palette.brand!.light).toBe(brand);
       expect(failures(palette), brand).toEqual([]);

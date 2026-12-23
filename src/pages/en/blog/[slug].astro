@@ -1,8 +1,0 @@
----
-import { postPaths } from '@/lib/content';
-import PostView from '@/views/PostView.astro';
-
-export const getStaticPaths = () => postPaths('en');
----
-
-<PostView locale="en" {...Astro.props} />

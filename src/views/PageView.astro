@@ -1,17 +1,21 @@
 ---
+import type { GetStaticPathsOptions } from 'astro';
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
 import { render, type CollectionEntry } from 'astro:content';
-import { useTranslations, type Locale } from '@/i18n';
+import { localeOfPath, useTranslations, type Locale } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { pagePaths } from '@/lib/content';
 import { formatDate } from '@/lib/format';
 
+export const getStaticPaths = ({ routePattern }: GetStaticPathsOptions) => pagePaths(localeOfPath(routePattern));
+
 interface Props {
-  locale: Locale;
   page: CollectionEntry<'pages'>;
   alternates: Partial<Record<Locale, string>>;
 }
 
-const { locale, page, alternates } = Astro.props;
+const { page, alternates } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
 const { title, description, updated } = page.data;
 const { Content } = await render(page);
 ---

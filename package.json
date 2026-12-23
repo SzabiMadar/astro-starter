@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup/index.mjs",
+    "features": "node scripts/setup/index.mjs --features",
     "predev": "node scripts/setup/index.mjs --if-needed",
     "dev": "astro dev",
     "build": "astro build",

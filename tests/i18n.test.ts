@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { defaultLocale, locales } from '../src/i18n/config';
-import { isListed, routes } from '../src/i18n/routes';
+import { activePages } from '../src/config/pages';
+import { site } from '../src/config/site';
+import { defaultLocale, localeOfPath, locales } from '../src/i18n/config';
+import { designSystemPath, isListed, routes } from '../src/i18n/routes';
 import { alternatesOf, parseId } from '../src/lib/entries';
 
 describe('útvonalak', () => {
@@ -21,6 +23,22 @@ describe('útvonalak', () => {
   it('a köszönőoldal kimarad a sitemapből', () => {
     expect(isListed(routes.thanks.hu)).toBe(false);
     expect(isListed(routes.home.hu)).toBe(true);
+  });
+});
+
+describe('kapcsolók', () => {
+  const patterns = activePages.map(({ pattern }) => pattern);
+
+  it('csak a bekapcsolt nyelvekből készül oldal', () => {
+    expect(new Set(patterns.map(localeOfPath))).toEqual(new Set(site.languages));
+  });
+
+  it('kikapcsolt funkcióból semmilyen útvonal nem készül', () => {
+    expect(patterns.includes('/api/contact')).toBe(site.features.contactForm);
+    expect(patterns.includes(routes.thanks.hu)).toBe(site.features.contactForm);
+    expect(patterns.includes(routes.blog.hu)).toBe(site.features.blog);
+    expect(patterns.includes('/rss.xml')).toBe(site.features.blog);
+    expect(patterns.includes(designSystemPath)).toBe(site.features.designSystem);
   });
 });
 

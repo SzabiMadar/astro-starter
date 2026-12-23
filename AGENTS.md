@@ -37,6 +37,7 @@ Astro 7 oldal újrahasználható alapból. A felépítés és a bővítés lép�
 
 - **Belső link** csak az `src/i18n/routes.ts`-ből vagy a `postPath` / `pagePath` függvényből jöhet.
 - **Látogatónak szóló szöveg** a szótárban (`src/i18n/`) vagy a `src/content/` alatt van, komponensben nem. Minden nyelvet együtt kell módosítani.
-- **Cégadat** egyetlen helye a `src/config/site.json`.
+- **Cégadat és kapcsoló** egyetlen helye a `src/config/site.json`. Új oldal egy sor a `src/config/pages.ts`-ben.
+- **Kapcsolható funkció** (`site.features`): ami hozzá linkel vagy belőle mutat valamit, az legyen feltételhez kötve. Kikapcsolt funkció fájljait ne töröld. Változtatás után a `verify` ki- és bekapcsolt állapotban is fusson le.
 - Kitalált ügyfél, vélemény, szám vagy eredmény nem kerülhet az oldalra. Hiányzó adat helyén `[szögletes zárójeles]` jelölés áll, ezt a `check:launch` megtalálja.
 - **API:** a bemenetet szerveren is ellenőrizni kell, a naplóba személyes adat nem kerülhet, titok csak az `astro:env/server` modulból olvasható.

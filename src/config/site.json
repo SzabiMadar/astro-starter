@@ -1,8 +1,13 @@
 {
   "name": "Astro Starter",
   "url": "https://example.com",
+  "languages": ["hu", "en"],
   "colorScheme": "light dark",
-  "features": { "blog": true },
+  "features": {
+    "blog": true,
+    "contactForm": true,
+    "designSystem": true
+  },
   "organization": {
     "type": "Organization",
     "email": "",

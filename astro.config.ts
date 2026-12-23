@@ -3,7 +3,8 @@ import netlify from '@astrojs/netlify';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import { site } from './src/config/site';
-import { defaultLocale, locales } from './src/i18n/config';
+import { pages } from './src/integrations/pages';
+import { defaultLocale } from './src/i18n/config';
 import { isListed } from './src/i18n/routes';
 
 const FONT_DIR = '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk';
@@ -12,7 +13,7 @@ export default defineConfig({
   site: site.url,
   trailingSlash: 'always',
 
-  // Minden oldal statikus. Ami szervert igényel (src/pages/api/), az `prerender = false`-szal jelzi.
+  // Minden oldal statikus. Ami szervert igényel (src/endpoints/contact.ts), az `prerender = false`-szal jelzi.
   output: 'static',
   adapter: netlify({
     // A képek buildkor készülnek el, így az oldal helyi előnézetben és más tárhelyen is működik.
@@ -22,14 +23,14 @@ export default defineConfig({
 
   i18n: {
     defaultLocale,
-    locales: [...locales],
+    locales: [...site.languages],
     routing: { prefixDefaultLocale: false },
   },
 
   // Minden <Image> alapból reszponzív: több méretben készül el, és nem nő a helyénél nagyobbra.
   image: { layout: 'constrained', responsiveStyles: true },
 
-  integrations: [mdx(), sitemap({ filter: (url) => isListed(new URL(url).pathname) })],
+  integrations: [pages(), mdx(), sitemap({ filter: (url) => isListed(new URL(url).pathname) })],
 
   env: {
     schema: {

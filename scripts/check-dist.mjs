@@ -77,7 +77,6 @@ for (const entry of readdirSync(DIST, { recursive: true, withFileTypes: true }))
 }
 
 if (launch) {
-  if (existsSync('.env')) process.loadEnvFile('.env');
   if (pages.get('/')?.includes('https://example.com')) problems.push('src/config/site.json: az url még example.com');
   if (/content="Astro Starter"/.test(pages.get('/') ?? ''))
     problems.push('src/config/site.json: a name még Astro Starter');
@@ -92,9 +91,21 @@ if (launch) {
   if (/<h1[^>]*>\s*(Kész alap az új Astro oldaladhoz|A ready base)/.test(pages.get('/') ?? '')) {
     problems.push('/: a kezdőlap még a sablon szövege');
   }
-  for (const key of ['RESEND_API_KEY', 'CONTACT_FROM', 'CONTACT_TO']) {
-    if (!process.env[key])
-      problems.push(`${key}: itt nincs beállítva; élesben a Netlify környezeti változói közé kell`);
+  const { features, organization } = JSON.parse(readFileSync('src/config/site.json', 'utf8'));
+  if (features.designSystem) problems.push('/design-system/: élesben nem kell, kikapcsolható: npm run features');
+  if (features.contactForm) {
+    if (existsSync('.env')) process.loadEnvFile('.env');
+    for (const key of ['RESEND_API_KEY', 'CONTACT_FROM', 'CONTACT_TO']) {
+      if (!process.env[key])
+        problems.push(`${key}: itt nincs beállítva; élesben a Netlify környezeti változói közé kell`);
+    }
+  } else {
+    if (!organization.email && !organization.phone) {
+      problems.push('src/config/site.json: nincs űrlap, e-mail-cím és telefonszám sem, így a Kapcsolat oldal üres');
+    }
+    for (const [path, html] of pages) {
+      if (/Resend/.test(html)) problems.push(`${path}: az űrlap ki van kapcsolva, de a szöveg még említi a Resendet`);
+    }
   }
 }
 

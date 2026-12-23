@@ -1,5 +1,6 @@
 ---
-import { localeMeta, locales, routes, useTranslations, type Locale } from '@/i18n';
+import { site } from '@/config/site';
+import { localeMeta, routes, useTranslations, type Locale } from '@/i18n';
 
 interface Props {
   locale: Locale;
@@ -10,10 +11,10 @@ const { locale, alternates } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-{locales.length > 1 && (
+{site.languages.length > 1 && (
   <nav aria-label={t.nav.language}>
     <ul class="languages">
-      {locales.map((code) => (
+      {site.languages.map((code) => (
         <li>
           {/* Ha az oldalnak nincs párja azon a nyelven, a kezdőlapra visz. */}
           <a
