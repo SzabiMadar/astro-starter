@@ -1,0 +1,174 @@
+---
+import { createHash } from 'node:crypto';
+import PostList from '@/components/blog/PostList.astro';
+import Button from '@/components/ui/Button.astro';
+import Field from '@/components/ui/Field.astro';
+import Notice from '@/components/ui/Notice.astro';
+import { defaultLocale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPosts } from '@/lib/content';
+import tokens from '@/styles/base/_tokens.scss?raw';
+
+/** A tokenek nevei közvetlenül a forrásból jönnek, így az oldal mindig a valós állapotot mutatja. */
+const names = [...tokens.matchAll(/^\s*--([\w-]+):/gm)].map((match) => match[1]!);
+const colors = [...tokens.matchAll(/^\s*--([\w-]+):\s*light-dark/gm)].map((match) => match[1]!);
+const sizes = names.filter((name) => name.startsWith('fs-')).reverse();
+const spaces = names.filter((name) => name.startsWith('space-'));
+const posts = (await getPosts(defaultLocale)).slice(0, 2);
+
+// A CSP az inline stílust csak akkor engedi, ha a hash-e szerepel az oldal szabályai között.
+const rules = [
+  ...colors.map((name) => `.ds-${name}{background:var(--${name})}`),
+  ...sizes.map((name) => `.ds-${name}{font-size:var(--${name})}`),
+  ...spaces.map((name) => `.ds-${name}{width:var(--${name})}`),
+].join('');
+const hash = createHash('sha256').update(rules).digest('base64');
+Astro.csp?.insertStyleHash(`sha256-${hash}`);
+---
+
+<BaseLayout
+  locale={defaultLocale}
+  title="Design system"
+  description="A tokenek és a komponensek áttekintése."
+  alternates={{}}
+  noindex
+>
+  <style is:inline set:html={rules}></style>
+  <div class="section container ds">
+    <header class="stack">
+      <h1>Design system</h1>
+      <p class="lead">
+        Az értékek a src/styles/base/_tokens.scss fájlból jönnek. Itt látod egyben, mit változtat egy új szín vagy betű.
+        A keresők nem indexelik ezt az oldalt.
+      </p>
+    </header>
+
+    <section class="stack">
+      <h2>Színek</h2>
+      <ul class="ds__colors">
+        {colors.map((name) => (
+          <li>
+            <span class={`ds__swatch ds-${name}`} />
+            --{name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="stack">
+      <h2>Betűméretek</h2>
+      <ul class="ds__list">
+        {sizes.map((name) => (
+          <li>
+            <span class={`ds__sample ds-${name}`}>Árvíztűrő tükörfúrógép</span> --{name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="stack">
+      <h2>Térközök</h2>
+      <ul class="ds__list">
+        {spaces.map((name) => (
+          <li>
+            <span class={`ds__bar ds-${name}`} /> --{name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="stack">
+      <h2>Gombok</h2>
+      <div class="ds__row">
+        <Button type="button">Elsődleges</Button>
+        <Button type="button" variant="secondary">
+          Másodlagos
+        </Button>
+        <Button type="button" disabled>
+          Letiltott
+        </Button>
+      </div>
+      <div class="ds__row ds__row--brand">
+        <Button type="button" variant="on-brand">
+          Márkaszínen
+        </Button>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Űrlapelemek</h2>
+      <div class="ds__form">
+        <Field name="minta" label="Beviteli mező" placeholder="Minta szöveg" />
+        <Field name="hibas" label="Hibás mező" aria-invalid="true" value="nem jó érték" />
+        <Notice>Hibaüzenet: mi történt, és mit lehet tenni.</Notice>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Cikklista</h2>
+      <PostList posts={posts} locale={defaultLocale} heading="h3" />
+    </section>
+  </div>
+</BaseLayout>
+
+<style lang="scss">
+  .ds {
+    display: grid;
+    gap: var(--space-2xl);
+
+    &__colors {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      gap: var(--space-md);
+      width: 100%;
+      font-size: var(--fs-sm);
+    }
+
+    &__swatch {
+      display: block;
+      height: 4rem;
+      margin-bottom: var(--space-2xs);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    &__list {
+      display: grid;
+      gap: var(--space-sm);
+      width: 100%;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+
+    &__sample {
+      display: block;
+      line-height: var(--lh-snug);
+      color: var(--text);
+    }
+
+    &__bar {
+      display: block;
+      height: 1rem;
+      background: var(--accent);
+    }
+
+    &__row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+
+      &--brand {
+        padding: var(--space-lg);
+        background: var(--brand);
+        border-radius: var(--radius-md);
+      }
+    }
+
+    &__form {
+      display: grid;
+      gap: var(--space-lg);
+      width: 100%;
+      max-width: var(--width-text);
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+// A design system egyetlen forrása. Új ügyfélnél elég itt átírni a színeket, a betűt pedig az astro.config.ts-ben.
+// A színpárok: light-dark(világos, sötét). A kontrasztjukat a tests/tokens.test.ts ellenőrzi (WCAG AA).
+
+:root {
+  // ── Szín ──
+  --bg: light-dark(#ffffff, #0e1630);
+  --surface: light-dark(#eef2fb, #17213f);
+  --text: light-dark(#131a33, #eef2fb);
+  --text-muted: light-dark(#4c5675, #aeb9d8);
+  --line: light-dark(#c9d2e8, #34416b);
+  --control: light-dark(#7280a5, #7f8dbd);
+  --accent: light-dark(#1f45c4, #9db4ff);
+  --accent-hover: light-dark(#17349a, #c3d0ff);
+  --on-accent: light-dark(#ffffff, #0e1630);
+  --brand: light-dark(#1b3aa8, #1a3596);
+  --on-brand: light-dark(#ffffff, #ffffff);
+  --on-brand-muted: light-dark(#d3dcfb, #d3dcfb);
+  --danger: light-dark(#b3261e, #ffb4ab);
+
+  // ── Betű ──
+  --font: var(--font-base), system-ui, sans-serif;
+  --fs-sm: 0.875rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  --fs-2xl: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  --fs-3xl: clamp(2.375rem, 1.6rem + 3.6vw, 4.5rem);
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+  --fw-regular: 400;
+  --fw-medium: 550;
+  --fw-bold: 750;
+  --ls-tight: -0.025em;
+
+  // ── Térköz ──
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-section: clamp(3.5rem, 2.25rem + 5.5vw, 7rem);
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+
+  // ── Méret, forma, réteg ──
+  --width-page: 75rem;
+  --width-text: 42rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --z-header: 10;
+  --z-skip: 20;
+
+  // ── Mozgás ──
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+// A site.ts colorScheme értéke dönti el, hogy a light-dark() melyik felét adja.
+html {
+  color-scheme: light dark;
+}
+
+html[data-scheme='light'] {
+  color-scheme: light;
+}
+
+html[data-scheme='dark'] {
+  color-scheme: dark;
+}

@@ -1,0 +1,50 @@
+---
+import { localeMeta, locales, routes, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+---
+
+{locales.length > 1 && (
+  <nav aria-label={t.nav.language}>
+    <ul class="languages">
+      {locales.map((code) => (
+        <li>
+          {/* Ha az oldalnak nincs párja azon a nyelven, a kezdőlapra visz. */}
+          <a
+            href={alternates[code] ?? routes.home[code]}
+            lang={code}
+            hreflang={code}
+            aria-current={code === locale ? 'true' : undefined}
+          >
+            {localeMeta[code].label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style lang="scss">
+  .languages {
+    display: flex;
+    gap: var(--space-md);
+    font-size: var(--fs-sm);
+
+    a {
+      display: block;
+      padding-block: var(--space-xs);
+      color: var(--text-muted);
+
+      &[aria-current] {
+        color: var(--text);
+        text-decoration: none;
+      }
+    }
+  }
+</style>

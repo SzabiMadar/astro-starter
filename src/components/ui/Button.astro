@@ -1,0 +1,81 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = { variant?: 'primary' | 'secondary' | 'on-brand' } & (
+  ({ href: string } & HTMLAttributes<'a'>) | ({ href?: undefined } & HTMLAttributes<'button'>)
+);
+
+const { variant = 'primary', class: className, ...rest } = Astro.props;
+const classes = ['btn', `btn--${variant}`, className];
+---
+
+{rest.href !== undefined ? (
+  <a class:list={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style lang="scss">
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: var(--space-xs) var(--space-lg);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-snug);
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+
+    &[disabled] {
+      opacity: 0.6;
+      cursor: progress;
+    }
+
+    &--primary {
+      color: var(--on-accent);
+      background: var(--accent);
+
+      &:hover {
+        color: var(--on-accent);
+        background: var(--accent-hover);
+      }
+    }
+
+    &--secondary {
+      color: var(--text);
+      background: transparent;
+      border-color: var(--control);
+
+      &:hover {
+        color: var(--text);
+        background: var(--surface);
+      }
+    }
+
+    // Az --brand színű felületen álló gomb.
+    &--on-brand {
+      color: var(--brand);
+      background: var(--on-brand);
+
+      &:hover {
+        color: var(--brand);
+        background: var(--on-brand-muted);
+      }
+
+      &:focus-visible {
+        outline-color: var(--on-brand);
+      }
+    }
+  }
+</style>

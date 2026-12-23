@@ -1,0 +1,33 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { defaultLocale, locales, routes, useTranslations } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+// A tárhely egyetlen 404 oldalt szolgál ki minden címhez, ezért minden nyelven szól a látogatóhoz.
+const t = useTranslations(defaultLocale).notFound;
+---
+
+<BaseLayout locale={defaultLocale} title={t.title} description={t.text} alternates={routes.home} noindex>
+  <div class="section container not-found">
+    {locales.map((locale) => {
+      const { title, text, back } = useTranslations(locale).notFound;
+      const Heading = locale === defaultLocale ? 'h1' : 'h2';
+      return (
+        <section class="stack" lang={locale}>
+          <Heading>{title}</Heading>
+          <p>{text}</p>
+          <Button href={routes.home[locale]} variant="secondary">
+            {back}
+          </Button>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
+
+<style lang="scss">
+  .not-found {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+</style>

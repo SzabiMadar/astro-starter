@@ -1,0 +1,27 @@
+// Oldalváltás a böngésző saját, dokumentumok közötti view transitionjével.
+// Nem kell hozzá JavaScript, és a CSP-vel is működik (az Astro <ClientRouter /> nem).
+// Ahol a böngésző nem ismeri, ott az oldal egyszerűen betölt.
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  // Két oldalon azonos data-transition értékű elem átúszik egymásba. Azért nem az Astro transition:name
+  // direktívája, mert az inline stílust ír, amit a CSP letilt. Ahol a böngésző még nem tudja, marad az áttűnés.
+  @supports (view-transition-name: attr(data-transition type(<custom-ident>), none)) {
+    [data-transition] {
+      view-transition-name: attr(data-transition type(<custom-ident>), none);
+    }
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--dur-base);
+    animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--dur-base);
+  }
+}

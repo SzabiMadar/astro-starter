@@ -1,0 +1,8 @@
+---
+import { pagePaths } from '@/lib/content';
+import PageView from '@/views/PageView.astro';
+
+export const getStaticPaths = () => pagePaths('en');
+---
+
+<PageView locale="en" {...Astro.props} />

@@ -1,0 +1,87 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import { routes, useTranslations, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { postTransition } from '@/lib/content';
+import { formatDate } from '@/lib/format';
+import { postSchema } from '@/lib/schema';
+
+interface Props {
+  locale: Locale;
+  post: CollectionEntry<'blog'>;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { locale, post, alternates } = Astro.props;
+const { title, description, published, updated, author, cover } = post.data;
+const t = useTranslations(locale).blog;
+const { Content } = await render(post);
+
+// A borítóból 1200×630-as kép készül a közösségi megosztáshoz.
+const shareImage =
+  cover && (await getImage({ src: cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src;
+---
+
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  alternates={alternates}
+  type="article"
+  image={shareImage}
+  schema={[postSchema(post, Astro.url.pathname, locale, shareImage)]}
+>
+  <article class="section container">
+    <header class="post__header">
+      <a href={routes.blog[locale]}>{t.back}</a>
+      <h1 class="post__title" data-transition={postTransition(post)}>
+        {title}
+      </h1>
+      <p class="lead">{description}</p>
+      <p class="post__meta">
+        {author && <span>{author}</span>}
+        <span>
+          {t.published} <time datetime={published.toISOString()}>{formatDate(published, locale)}</time>
+        </span>
+        {updated && (
+          <span>
+            {t.updated} <time datetime={updated.toISOString()}>{formatDate(updated, locale)}</time>
+          </span>
+        )}
+      </p>
+    </header>
+    {cover && <Image class="post__cover" src={cover.src} alt={cover.alt} width={1200} layout="constrained" priority />}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  .post {
+    &__header {
+      display: grid;
+      gap: var(--space-md);
+      justify-items: start;
+      margin-bottom: var(--space-xl);
+    }
+
+    &__title {
+      max-width: 20ch;
+    }
+
+    &__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs) var(--space-lg);
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+
+    &__cover {
+      margin-bottom: var(--space-xl);
+      border-radius: var(--radius-md);
+    }
+  }
+</style>

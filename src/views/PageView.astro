@@ -1,0 +1,31 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { useTranslations, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate } from '@/lib/format';
+
+interface Props {
+  locale: Locale;
+  page: CollectionEntry<'pages'>;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { locale, page, alternates } = Astro.props;
+const { title, description, updated } = page.data;
+const { Content } = await render(page);
+---
+
+<BaseLayout locale={locale} title={title} description={description} alternates={alternates}>
+  <article class="section container stack">
+    <h1>{title}</h1>
+    {updated && (
+      <p>
+        {useTranslations(locale).blog.updated}{' '}
+        <time datetime={updated.toISOString()}>{formatDate(updated, locale)}</time>
+      </p>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

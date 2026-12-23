@@ -1,0 +1,24 @@
+---
+title: Így kerül fel egy új cikk
+description: Egy fájl a tartalommappában, néhány kötelező mezővel. A többit a sablon intézi.
+published: 2026-12-22
+---
+
+Ez egy mintacikk, amelynek szándékosan nincs angol párja: a nyelvváltó ilyenkor az angol kezdőlapra visz.
+
+## A fájl
+
+Hozz létre egy `.md` vagy `.mdx` fájlt a `src/content/blog/hu/` mappában. A fájlnévből lesz a cikk címe az URL-ben.
+
+```yaml
+title: A cikk címe
+description: Egy-két mondat a keresőnek és a listaoldalnak.
+published: 2026-12-22
+translationKey: ugyanaz-mint-az-angol-valtozatban
+```
+
+Ha egy kötelező mező hiányzik vagy hibás, a build megáll, és megmondja, melyik az.
+
+## Vázlat
+
+A `draft: true` sorral jelölt cikk csak fejlesztés közben látszik.

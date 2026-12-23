@@ -1,0 +1,191 @@
+---
+import PostList from '@/components/blog/PostList.astro';
+import Button from '@/components/ui/Button.astro';
+import { routes, useTranslations, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPosts } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale).home;
+const posts = (await getPosts(locale)).slice(0, 3);
+---
+
+<BaseLayout locale={locale} title={t.title} description={t.description} alternates={routes.home}>
+  <section class="hero">
+    <div class="hero__inner container">
+      <div class="hero__copy">
+        <h1>{t.title}</h1>
+        <p class="hero__lead">{t.lead}</p>
+        <div class="hero__actions">
+          <Button href={routes.contact[locale]} variant="on-brand">
+            {t.primary}
+          </Button>
+          <a class="hero__link" href={routes.blog[locale]}>
+            {t.secondary}
+          </a>
+        </div>
+      </div>
+
+      {/* Az oldal „alaprajza”: melyik részt melyik fájl adja. */}
+      <ul class="plan" aria-label={t.planLabel}>
+        <li class="plan__part">Header.astro</li>
+        <li class="plan__part plan__part--main">HomeView.astro</li>
+        <li class="plan__part">PostList.astro</li>
+        <li class="plan__part">i18n/{locale}.ts</li>
+        <li class="plan__part plan__part--wide">Footer.astro</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container stack">
+    <h2>{t.featuresTitle}</h2>
+    <dl class="features">
+      {t.features.map(({ title, text, file }) => (
+        <div class="features__item">
+          <dt>{title}</dt>
+          <dd>{text}</dd>
+          <dd class="features__file">{file}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="posts-section section">
+      <div class="container stack">
+        <h2>{t.postsTitle}</h2>
+        <PostList posts={posts} locale={locale} heading="h3" />
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style lang="scss">
+  .hero {
+    color: var(--on-brand);
+    background: var(--brand);
+
+    &__inner {
+      display: grid;
+      gap: var(--space-2xl);
+      align-items: center;
+      padding-block: var(--space-section);
+
+      @include from($bp-lg) {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    &__copy {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    &__lead {
+      max-width: 34rem;
+      font-size: var(--fs-lg);
+      color: var(--on-brand-muted);
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md) var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+
+    &__link {
+      padding-block: var(--space-xs);
+      font-weight: var(--fw-medium);
+      color: var(--on-brand);
+
+      &:hover {
+        color: var(--on-brand-muted);
+      }
+
+      &:focus-visible {
+        outline-color: var(--on-brand);
+      }
+    }
+  }
+
+  .plan {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--on-brand-muted);
+    font-size: var(--fs-sm);
+    color: var(--on-brand-muted);
+
+    &__part {
+      display: flex;
+      align-items: end;
+      min-height: 5rem;
+      padding: var(--space-sm);
+      border-top: 1px solid var(--on-brand-muted);
+      overflow-wrap: anywhere;
+
+      &:first-child {
+        grid-column: 1 / -1;
+        min-height: 3rem;
+        border-top: 0;
+      }
+
+      &--main {
+        grid-column: 1 / -1;
+        min-height: 10rem;
+      }
+
+      // A két középső mező közötti fal.
+      &--main + & {
+        border-right: 1px solid var(--on-brand-muted);
+      }
+
+      &--wide {
+        grid-column: 1 / -1;
+        min-height: 3rem;
+      }
+    }
+  }
+
+  .features {
+    display: grid;
+    gap: var(--space-xl);
+    width: 100%;
+    margin-top: var(--space-md);
+
+    @include from($bp-md) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include from($bp-lg) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    &__item {
+      display: grid;
+      align-content: start;
+      gap: var(--space-2xs);
+    }
+
+    dt {
+      font-size: var(--fs-lg);
+      font-weight: var(--fw-bold);
+      line-height: var(--lh-snug);
+    }
+
+    &__file {
+      font-size: var(--fs-sm);
+      color: var(--accent);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .posts-section {
+    background: var(--surface);
+  }
+</style>
