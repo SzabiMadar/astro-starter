@@ -1,0 +1,51 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+/** Felhívás az oldal végén, egyetlen teendővel. */
+interface Props {
+  title: string;
+  text?: string;
+  href: string;
+  label: string;
+}
+
+const { title, text, href, label } = Astro.props;
+---
+
+<section class="cta">
+  <div class="cta__inner container">
+    <div class="cta__copy">
+      <h2>{title}</h2>
+      {text && <p class="cta__text">{text}</p>}
+    </div>
+    <Button href={href} variant="on-brand">
+      {label}
+    </Button>
+  </div>
+</section>
+
+<style lang="scss">
+  .cta {
+    color: var(--on-brand);
+    background: var(--brand);
+
+    &__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      padding-block: var(--space-2xl);
+    }
+
+    &__copy {
+      display: grid;
+      gap: var(--space-xs);
+      max-width: var(--width-text);
+    }
+
+    &__text {
+      color: var(--on-brand-muted);
+    }
+  }
+</style>

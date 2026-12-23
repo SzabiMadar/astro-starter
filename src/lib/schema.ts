@@ -7,6 +7,8 @@ type Schema = Record<string, unknown>;
 const absolute = (path: string) => new URL(path, site.url).href;
 const organizationId = absolute('/#organization');
 
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
 /** Az üres mezők kimaradnak, így nem kerül hiányos adat a keresőkhöz. */
 const compact = (value: Schema): Schema =>
   Object.fromEntries(Object.entries(value).filter(([, v]) => v && !(Array.isArray(v) && v.length === 0)));
@@ -30,6 +32,12 @@ export function siteSchema(locale: Locale): Schema[] {
           postalCode: org.postalCode,
           addressCountry: org.country,
         }),
+      openingHoursSpecification: org.hours.map(({ days, opens, closes }) => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: days.map((day) => WEEKDAYS[day - 1]),
+        opens,
+        closes,
+      })),
       sameAs: org.profiles,
     }),
     {
@@ -42,6 +50,16 @@ export function siteSchema(locale: Locale): Schema[] {
     },
   ];
 }
+
+export const breadcrumbSchema = (trail: { label: string; href: string }[]): Schema => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(({ label, href }, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: label,
+    item: absolute(href),
+  })),
+});
 
 export function postSchema(post: CollectionEntry<'blog'>, path: string, locale: Locale, image?: string): Schema {
   const { title, description, published, updated, author } = post.data;

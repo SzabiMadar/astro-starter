@@ -42,16 +42,18 @@
 
   pre {
     padding: var(--space-md);
-    overflow-x: auto;
+    // Tördelés vízszintes görgetés helyett: így egérrel, ujjal és billentyűzettel is végigolvasható.
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     background: var(--surface);
     border-radius: var(--radius-md);
     font-size: var(--fs-sm);
   }
 
   table {
-    display: block;
-    overflow-x: auto;
+    width: 100%;
     border-collapse: collapse;
+    overflow-wrap: anywhere;
   }
 
   :is(th, td) {

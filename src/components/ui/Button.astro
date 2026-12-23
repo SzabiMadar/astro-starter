@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = { variant?: 'primary' | 'secondary' | 'on-brand' } & (
+type Props = { variant?: 'primary' | 'secondary' | 'on-brand' | 'on-brand-secondary' } & (
   ({ href: string } & HTMLAttributes<'a'>) | ({ href?: undefined } & HTMLAttributes<'button'>)
 );
 
@@ -71,6 +71,21 @@ const classes = ['btn', `btn--${variant}`, className];
       &:hover {
         color: var(--brand);
         background: var(--on-brand-muted);
+      }
+
+      &:focus-visible {
+        outline-color: var(--on-brand);
+      }
+    }
+
+    &--on-brand-secondary {
+      color: var(--on-brand);
+      background: transparent;
+      border-color: var(--on-brand-muted);
+
+      &:hover {
+        color: var(--brand);
+        background: var(--on-brand);
       }
 
       &:focus-visible {

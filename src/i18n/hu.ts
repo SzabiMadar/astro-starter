@@ -1,19 +1,34 @@
 const hu = {
-  nav: { label: 'Fő navigáció', open: 'Menü', skip: 'Ugrás a tartalomra', language: 'Nyelv' },
+  nav: {
+    home: 'Kezdőlap',
+    breadcrumbs: 'Morzsamenü',
+    label: 'Fő navigáció',
+    open: 'Menü',
+    skip: 'Ugrás a tartalomra',
+    language: 'Nyelv',
+  },
   footer: { label: 'Lábléc' },
+  gallery: { enlarge: 'Kép nagyítása', close: 'Bezárás' },
+  details: {
+    phone: 'Telefon',
+    email: 'E-mail',
+    address: 'Cím',
+    map: 'Megnyitás térképen',
+    hours: 'Nyitvatartás',
+  },
   home: {
     title: 'Kész alap az új Astro oldaladhoz',
     description: 'Kétnyelvű Astro sablon tartalomkezeléssel, kapcsolati űrlappal és design systemmel.',
     lead: 'Két nyelv, blog, működő kapcsolati űrlap és egy design system. Cseréld le a szövegeket, és kezdheted az építést.',
-    primary: 'Űrlap kipróbálása',
-    secondary: 'Blog megnyitása',
+    primary: 'Komponensek megnyitása',
+    secondary: 'Űrlap kipróbálása',
     planLabel: 'Az oldal felépítése és a hozzá tartozó fájlok',
     featuresTitle: 'Mi hol van',
     features: [
       {
         title: 'Cégadatok és domain',
         text: 'Egy helyen töltöd ki, onnan olvassa minden oldal.',
-        file: 'src/config/site.ts',
+        file: 'src/config/site.json',
       },
       { title: 'Nyelvek', text: 'Magyar és angol, lefordított címekkel és hreflang jelöléssel.', file: 'src/i18n/' },
       {
@@ -38,12 +53,13 @@ const hu = {
       },
     ],
     postsTitle: 'Friss cikkek',
+    ctaTitle: 'Próbáld ki az űrlapot',
+    ctaText: 'Beállítás nélkül is működik: fejlesztés közben a levél a terminálba íródik ki.',
   },
   blog: {
     title: 'Blog',
     description: 'Cikkek a sablon használatáról.',
     empty: 'Még nincs cikk. Az első helye: src/content/blog/hu/.',
-    back: 'Vissza a cikkekhez',
     published: 'Megjelent:',
     updated: 'Frissítve:',
   },

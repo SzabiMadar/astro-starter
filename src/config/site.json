@@ -1,0 +1,17 @@
+{
+  "name": "Astro Starter",
+  "url": "https://example.com",
+  "colorScheme": "light dark",
+  "features": { "blog": true },
+  "organization": {
+    "type": "Organization",
+    "email": "",
+    "phone": "",
+    "street": "",
+    "city": "",
+    "postalCode": "",
+    "country": "HU",
+    "hours": [],
+    "profiles": []
+  }
+}

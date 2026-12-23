@@ -1,0 +1,37 @@
+---
+/** Minden oldalszakasz kerete: térköz, háttér, cím és bevezető. */
+interface Props {
+  title?: string;
+  lead?: string;
+  id?: string;
+  tone?: 'plain' | 'surface';
+}
+
+const { title, lead, id, tone = 'plain' } = Astro.props;
+---
+
+<section class:list={['section', `section--${tone}`]} id={id}>
+  <div class="container stack">
+    {title && (
+      <header class="section__head">
+        <h2>{title}</h2>
+        {lead && <p class="lead">{lead}</p>}
+      </header>
+    )}
+    <slot />
+  </div>
+</section>
+
+<style lang="scss">
+  .section {
+    &--surface {
+      background: var(--surface);
+    }
+
+    &__head {
+      display: grid;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+  }
+</style>

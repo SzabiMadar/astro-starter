@@ -1,21 +1,36 @@
 import type { Dictionary } from './hu';
 
 const en: Dictionary = {
-  nav: { label: 'Main navigation', open: 'Menu', skip: 'Skip to content', language: 'Language' },
+  nav: {
+    home: 'Home',
+    breadcrumbs: 'Breadcrumbs',
+    label: 'Main navigation',
+    open: 'Menu',
+    skip: 'Skip to content',
+    language: 'Language',
+  },
   footer: { label: 'Footer' },
+  gallery: { enlarge: 'Enlarge image', close: 'Close' },
+  details: {
+    phone: 'Phone',
+    email: 'Email',
+    address: 'Address',
+    map: 'Open in maps',
+    hours: 'Opening hours',
+  },
   home: {
     title: 'A ready base for your next Astro site',
     description: 'A bilingual Astro template with content collections, a contact form and a design system.',
     lead: 'Two languages, a blog, a working contact form and a design system. Replace the copy and start building.',
-    primary: 'Try the form',
-    secondary: 'Open the blog',
+    primary: 'Open the components',
+    secondary: 'Try the form',
     planLabel: 'Page structure and the files behind it',
     featuresTitle: 'Where things live',
     features: [
       {
         title: 'Company details and domain',
         text: 'Fill them in once and every page reads them.',
-        file: 'src/config/site.ts',
+        file: 'src/config/site.json',
       },
       { title: 'Languages', text: 'Hungarian and English, with translated URLs and hreflang.', file: 'src/i18n/' },
       { title: 'Content', text: 'Articles and text pages in Markdown, with validated fields.', file: 'src/content/' },
@@ -36,12 +51,13 @@ const en: Dictionary = {
       },
     ],
     postsTitle: 'Latest articles',
+    ctaTitle: 'Try the contact form',
+    ctaText: 'It works without any setup: during development the email is printed to the terminal.',
   },
   blog: {
     title: 'Blog',
     description: 'Articles about using the template.',
     empty: 'No articles yet. The first one goes in src/content/blog/en/.',
-    back: 'Back to articles',
     published: 'Published:',
     updated: 'Updated:',
   },

@@ -1,0 +1,91 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { site, type Organization } from '@/config/site';
+import { useTranslations, type Locale } from '@/i18n';
+import { dayRange } from '@/lib/format';
+
+/** Elérhetőség és nyitvatartás a site.json-ból. Ami ott üres, itt nem jelenik meg. */
+interface Props {
+  locale: Locale;
+  organization?: Organization;
+}
+
+const { locale, organization = site.organization } = Astro.props;
+const { email, phone, street, city, postalCode, hours } = organization;
+const t = useTranslations(locale).details;
+const address = street && city ? `${postalCode} ${city}, ${street}`.trim() : '';
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+---
+
+{(address || phone || email || hours.length > 0) && (
+  <dl class="details">
+    {phone && (
+      <div class="details__row">
+        <dt class="details__label">
+          <Icon name="phone" />
+          {t.phone}
+        </dt>
+        <dd>
+          <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
+        </dd>
+      </div>
+    )}
+    {email && (
+      <div class="details__row">
+        <dt class="details__label">
+          <Icon name="mail" />
+          {t.email}
+        </dt>
+        <dd>
+          <a href={`mailto:${email}`}>{email}</a>
+        </dd>
+      </div>
+    )}
+    {address && (
+      <div class="details__row">
+        <dt class="details__label">
+          <Icon name="pin" />
+          {t.address}
+        </dt>
+        <dd>{address}</dd>
+        <dd>
+          <a href={mapUrl}>{t.map}</a>
+        </dd>
+      </div>
+    )}
+    {hours.length > 0 && (
+      <div class="details__row">
+        <dt class="details__label">
+          <Icon name="clock" />
+          {t.hours}
+        </dt>
+        {hours.map(({ days, opens, closes }) => (
+          <dd>
+            {dayRange(days, locale)}: {opens}–{closes}
+          </dd>
+        ))}
+      </div>
+    )}
+  </dl>
+)}
+
+<style lang="scss">
+  .details {
+    display: grid;
+    align-content: start;
+    gap: var(--space-lg);
+
+    &__row {
+      display: grid;
+      gap: var(--space-2xs);
+      overflow-wrap: anywhere;
+    }
+
+    &__label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: var(--fw-medium);
+    }
+  }
+</style>

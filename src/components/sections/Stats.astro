@@ -1,0 +1,45 @@
+---
+/** Kiemelt számok. Csak igazolható adat kerülhet ide. */
+interface Props {
+  items: { value: string; label: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="stats">
+  {items.map(({ value, label }) => (
+    <div class="stats__item">
+      <dt class="stats__label">{label}</dt>
+      <dd class="stats__value">{value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style lang="scss">
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-lg);
+    width: 100%;
+
+    &__item {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--line);
+    }
+
+    &__value {
+      font-size: var(--fs-2xl);
+      font-weight: var(--fw-bold);
+      line-height: var(--lh-tight);
+      letter-spacing: var(--ls-tight);
+    }
+
+    &__label {
+      color: var(--text-muted);
+    }
+  }
+</style>

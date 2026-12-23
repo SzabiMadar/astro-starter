@@ -14,7 +14,7 @@ const { pathname } = Astro.url;
 
 /** A menüpontok. Új elem: egy sor ide, a címe a routes.ts-ből. */
 const links = [
-  { href: routes.blog[locale], label: t.blog.title },
+  ...(site.features.blog ? [{ href: routes.blog[locale], label: t.blog.title }] : []),
   { href: routes.contact[locale], label: t.contact.title },
 ];
 ---

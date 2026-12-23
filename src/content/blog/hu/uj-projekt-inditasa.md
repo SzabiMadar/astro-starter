@@ -9,7 +9,7 @@ Ez egy mintacikk. Töröld, amikor az első saját tartalom elkészült.
 
 ## Az első három lépés
 
-1. Töltsd ki a `src/config/site.ts` fájlt: név, domain, elérhetőség.
+1. Töltsd ki a `src/config/site.json` fájlt: név, domain, elérhetőség.
 2. Írd át a színeket a `src/styles/base/_tokens.scss` fájlban. Az eredményt a `/design-system/` oldalon látod egyben.
 3. Cseréld le a szövegeket a `src/i18n/hu.ts` és a `src/i18n/en.ts` fájlban.
 

@@ -19,3 +19,45 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+      # Tájékoztató lépés: a külső ajánlások frissülése ne állítsa meg a munkát.
+      - run: npm run guidance -- legacy-scan src
+        continue-on-error: true
+
+  # Csak a sablon saját repójában fut: a varázsló minden változata működő projektet ad.
+  setup:
+    if: github.repository == 'SzabiMadar/astro-starter'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { english: true, blog: false, brand: '#ffd400', corners: sharp }
+          - { english: false, blog: true, brand: '#0f766e', corners: round }
+          - { english: false, blog: false, brand: '#b45309', corners: soft }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          cat > /tmp/answers.json <<'JSON'
+          {
+            "name": "Próba Kft.",
+            "url": "https://proba.example",
+            "colorScheme": "light dark",
+            "organizationType": "LocalBusiness",
+            "email": "info@proba.example",
+            "phone": "+36 1 234 5678",
+            "postalCode": "1000",
+            "city": "Mintaváros",
+            "street": "Minta utca 1.",
+            "english": ${{ matrix.english }},
+            "blog": ${{ matrix.blog }},
+            "brand": "${{ matrix.brand }}",
+            "corners": "${{ matrix.corners }}"
+          }
+          JSON
+          npm run setup -- --answers /tmp/answers.json
+      - run: npm run verify

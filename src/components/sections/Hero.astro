@@ -1,0 +1,73 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+/**
+ * Az oldal nyitó szakasza, ebben van az egyetlen h1. Helyek: `actions` a gomboknak, `media` egyedi látványelemnek.
+ * Kép megadásakor az töltődik be elsőként, ezért oldalanként egy Hero lehet.
+ */
+type Props = { title: string; lead?: string } & (
+  { image: ImageMetadata; alt: string } | { image?: undefined; alt?: undefined }
+);
+
+const { title, lead, image, alt } = Astro.props;
+const hasMedia = Boolean(image) || Astro.slots.has('media');
+---
+
+<section class="hero">
+  <div class:list={['hero__inner', 'container', { 'hero__inner--split': hasMedia }]}>
+    <div class="hero__copy">
+      <h1>{title}</h1>
+      {lead && <p class="hero__lead">{lead}</p>}
+      {Astro.slots.has('actions') && (
+        <div class="hero__actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+    {image && <Image class="hero__image" src={image} alt={alt} width={960} priority />}
+    <slot name="media" />
+  </div>
+</section>
+
+<style lang="scss">
+  .hero {
+    color: var(--on-brand);
+    background: var(--brand);
+
+    &__inner {
+      display: grid;
+      gap: var(--space-2xl);
+      align-items: center;
+      padding-block: var(--space-section);
+
+      &--split {
+        @include from($bp-lg) {
+          grid-template-columns: 7fr 5fr;
+        }
+      }
+    }
+
+    &__copy {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    &__lead {
+      max-width: 34rem;
+      font-size: var(--fs-lg);
+      color: var(--on-brand-muted);
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    &__image {
+      border-radius: var(--radius-md);
+    }
+  }
+</style>

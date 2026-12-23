@@ -1,53 +1,80 @@
 # Astro Starter
 
-Alap minden új Astro oldalhoz: két nyelv, tartalomkezelés, működő kapcsolati űrlap, design system és automatikus ellenőrzés. Astro 7, TypeScript, SCSS, Netlify.
+Alap minden új Astro oldalhoz: beállító varázsló, két nyelv, tartalomkezelés, kész komponensek, működő kapcsolati űrlap, design system és automatikus ellenőrzés. Astro 7, TypeScript, SCSS, Netlify.
 
-## Indítás
+## Új projekt indítása
 
 Node 22 kell hozzá (22.23.4 vagy újabb).
 
 ```sh
+npm create astro@latest uj-oldal -- --template SzabiMadar/astro-starter
+cd uj-oldal
 npm install
 npm run dev
 ```
 
+Az első `npm run dev` elindítja a beállító varázslót a terminálban. Megkérdezi a nevet, a domaint, az elérhetőséget, a nyelveket, a blogot, a márkaszínt és a sarkok formáját, majd ezek szerint átírja a projektet. A márkaszínből teljes, olvasható színrendszert számol világos és sötét módra. Később is futtatható: `npm run setup`.
+
 Az oldal a `http://localhost:4321` címen nyílik meg. Az űrlap beállítás nélkül is kipróbálható: fejlesztés közben a levél a terminálba íródik ki.
 
-## Új projekt a sablonból
+Kérdések nélkül, például ügynöknek: `npm run setup -- --answers valasz.json`. A mezők listája a `scripts/setup/apply.mjs` elején van.
 
-1. `src/config/site.ts`: név, domain, elérhetőség, világos vagy sötét mód.
-2. `src/styles/base/_tokens.scss`: színek, térközök, betűméretek. A betűtípus az `astro.config.ts` `fonts` részében cserélhető. Az eredmény egyben a `/design-system/` oldalon látszik.
-3. `src/i18n/hu.ts` és `en.ts`: a felület szövegei.
-4. `src/content/`: a mintacikkek törlése, az adatkezelési tájékoztató kitöltése.
-5. `public/`: `favicon.svg`, `apple-touch-icon.png` (180×180) és `og.png` (1200×630).
+### Ami a varázsló után marad
+
+1. `src/i18n/`: a felület és a kezdőlap szövegei.
+2. `src/content/`: a mintacikkek törlése, az adatkezelési tájékoztató kitöltése.
+3. `public/`: `favicon.svg`, `apple-touch-icon.png` (180×180) és `og.png` (1200×630).
+4. Betűtípus, ha másik kell: `astro.config.ts`, `fonts`.
+5. `npx @astrojs/upgrade`: frissítés a legújabb Astróra.
 6. `npm run check:launch`: felsorolja, mi maradt még mintaadat.
 
 ## Parancsok
 
-| Parancs                | Mit csinál                                                                 |
-| ---------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`          | Fejlesztői szerver                                                         |
-| `npm run build`        | Kész oldal a `dist/` mappába                                               |
-| `npm run preview`      | A kész oldal helyben, az API-val együtt                                    |
-| `npm run verify`       | Minden ellenőrzés egyben: típusok, stílusszabályok, tesztek, build, linkek |
-| `npm run check:launch` | Élesítés előtti lista a kitöltetlen adatokról                              |
-| `npm run format`       | Kódformázás                                                                |
+| Parancs                | Mit csinál                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Fejlesztői szerver                                                                                |
+| `npm run build`        | Kész oldal a `dist/` mappába                                                                      |
+| `npm run preview`      | A kész oldal helyben, az API-val együtt                                                           |
+| `npm run setup`        | Beállító varázsló                                                                                 |
+| `npm run verify`       | Minden ellenőrzés egyben: típusok, szabályok, tesztek, build, linkek, böngészős teszt             |
+| `npm run guidance`     | A Google Modern Web Guidance legfrissebb változata, például `npm run guidance -- search "dialog"` |
+| `npm run check:launch` | Élesítés előtti lista a kitöltetlen adatokról                                                     |
+| `npm run format`       | Kódformázás                                                                                       |
 
-A `verify` minden pull requestnél lefut a GitHubon is.
+A `verify` minden pull requestnél lefut a GitHubon is. A böngészős teszthez telepített Google Chrome kell.
 
 ## Mi hol van
 
-| Hely                    | Tartalom                                                                  |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `src/config/site.ts`    | Cégadatok és domain                                                       |
-| `src/i18n/`             | Nyelvek, felületi szövegek, az oldalak címe nyelvenként                   |
-| `src/content/`          | Cikkek (`blog/`) és szöveges oldalak (`pages/`), nyelvenként egy mappában |
-| `src/content.config.ts` | A tartalom kötelező mezői                                                 |
-| `src/pages/`            | Vékony útvonalfájlok és az API (`api/`)                                   |
-| `src/views/`            | Az oldalak felépítése, minden nyelv ugyanazt használja                    |
-| `src/components/`       | Komponensek                                                               |
-| `src/lib/`              | Logika: tartalom, űrlap, API-válaszok, strukturált adatok, RSS            |
-| `src/styles/`           | Design system                                                             |
+| Hely                       | Tartalom                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/config/site.json`     | Cégadatok, domain, nyitvatartás, bekapcsolt funkciók                                         |
+| `src/i18n/`                | Nyelvek, felületi szövegek, az oldalak címe nyelvenként                                      |
+| `src/content/`             | Cikkek (`blog/`) és szöveges oldalak (`pages/`), nyelvenként egy mappában                    |
+| `src/content.config.ts`    | A tartalom kötelező mezői                                                                    |
+| `src/pages/`               | Vékony útvonalfájlok és az API (`api/`)                                                      |
+| `src/views/`               | Az oldalak felépítése, minden nyelv ugyanazt használja                                       |
+| `src/components/ui/`       | Alapelemek: Button, Card, CardGrid, Field, Icon, Notice                                      |
+| `src/components/sections/` | Oldalszakaszok: Hero, Section, Split, Steps, Stats, Faq, Gallery, Logos, ContactDetails, Cta |
+| `src/components/layout/`   | Fejléc, lábléc, nyelvváltó, morzsamenü                                                       |
+| `scripts/setup/`           | A beállító varázsló                                                                          |
+| `src/lib/`                 | Logika: tartalom, űrlap, API-válaszok, strukturált adatok, RSS                               |
+| `src/styles/`              | Design system                                                                                |
+
+## Komponensek
+
+Minden komponens élőben látható a `/design-system/` oldalon. Astro komponensek, BEM osztálynevekkel, csak a design system tokenjeiből, külön JavaScript nélkül. Egy oldal ezekből épül fel:
+
+```astro
+<Hero title={t.title} lead={t.lead} image={photo} alt={t.photoAlt} />
+<Section title={t.servicesTitle}>
+  <CardGrid>
+    {services.map((service) => (
+      <Card {...service} />
+    ))}
+  </CardGrid>
+</Section>
+<Cta title={t.ctaTitle} href={routes.contact[locale]} label={t.ctaLabel} />
+```
 
 ## Bővítés
 
@@ -72,7 +99,7 @@ A `verify` minden pull requestnél lefut a GitHubon is.
 
 Ami kimarad, azt az `npm run verify` jelzi.
 
-**Egynyelvű oldal:** vedd ki az `en` sort a `config.ts`, az `index.ts` és a `routes.ts` fájlból, majd töröld a `src/pages/en/`, a `src/content/*/en/` mappát és az `en.ts` fájlt. A nyelvváltó magától eltűnik.
+**Egynyelvű oldal:** a varázslóban a „Csak magyar” válasz törli az angol fájlokat. A nyelvváltó magától eltűnik.
 
 **Új API-végpont:** a `src/pages/api/contact.ts` a minta. Kell bele a `export const prerender = false`, a titkokat pedig az `astro.config.ts` `env.schema` részében kell felvenni.
 

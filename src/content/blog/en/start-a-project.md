@@ -9,7 +9,7 @@ This is a sample article. Delete it once your own content is ready.
 
 ## The first three steps
 
-1. Fill in `src/config/site.ts`: name, domain and contact details.
+1. Fill in `src/config/site.json`: name, domain and contact details.
 2. Change the colours in `src/styles/base/_tokens.scss`. The `/design-system/` page shows the result in one place.
 3. Replace the copy in `src/i18n/hu.ts` and `src/i18n/en.ts`.
 

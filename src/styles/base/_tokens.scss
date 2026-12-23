@@ -1,4 +1,5 @@
-// A design system egyetlen forrása. Új ügyfélnél elég itt átírni a színeket, a betűt pedig az astro.config.ts-ben.
+// A design system egyetlen forrása. A színeket és a sarkokat az `npm run setup` egy márkaszínből
+// kiszámolja, de kézzel is átírhatók. A betű az astro.config.ts-ben cserélhető.
 // A színpárok: light-dark(világos, sötét). A kontrasztjukat a tests/tokens.test.ts ellenőrzi (WCAG AA).
 
 :root {
@@ -16,6 +17,9 @@
   --on-brand: light-dark(#ffffff, #ffffff);
   --on-brand-muted: light-dark(#d3dcfb, #d3dcfb);
   --danger: light-dark(#b3261e, #ffb4ab);
+
+  // A nagyított kép mögötti sötétítés.
+  --scrim: rgb(0 0 0 / 70%);
 
   // ── Betű ──
   --font: var(--font-base), system-ui, sans-serif;

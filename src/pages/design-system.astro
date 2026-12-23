@@ -1,10 +1,27 @@
 ---
 import { createHash } from 'node:crypto';
+import sample1 from '@/assets/samples/minta-1.png';
+import sample2 from '@/assets/samples/minta-2.png';
+import sample3 from '@/assets/samples/minta-3.png';
 import PostList from '@/components/blog/PostList.astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import ContactDetails from '@/components/sections/ContactDetails.astro';
+import Cta from '@/components/sections/Cta.astro';
+import Faq from '@/components/sections/Faq.astro';
+import Gallery from '@/components/sections/Gallery.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Logos from '@/components/sections/Logos.astro';
+import Section from '@/components/sections/Section.astro';
+import Split from '@/components/sections/Split.astro';
+import Stats from '@/components/sections/Stats.astro';
+import Steps from '@/components/sections/Steps.astro';
 import Button from '@/components/ui/Button.astro';
+import Card from '@/components/ui/Card.astro';
+import CardGrid from '@/components/ui/CardGrid.astro';
 import Field from '@/components/ui/Field.astro';
 import Notice from '@/components/ui/Notice.astro';
-import { defaultLocale } from '@/i18n';
+import { site } from '@/config/site';
+import { defaultLocale, designSystemPath, routes } from '@/i18n';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getPosts } from '@/lib/content';
 import tokens from '@/styles/base/_tokens.scss?raw';
@@ -14,7 +31,20 @@ const names = [...tokens.matchAll(/^\s*--([\w-]+):/gm)].map((match) => match[1]!
 const colors = [...tokens.matchAll(/^\s*--([\w-]+):\s*light-dark/gm)].map((match) => match[1]!);
 const sizes = names.filter((name) => name.startsWith('fs-')).reverse();
 const spaces = names.filter((name) => name.startsWith('space-'));
-const posts = (await getPosts(defaultLocale)).slice(0, 2);
+const posts = site.features.blog ? (await getPosts(defaultLocale)).slice(0, 2) : [];
+
+const organization = {
+  ...site.organization,
+  phone: '+36 1 234 5678',
+  email: 'minta@example.com',
+  postalCode: '1000',
+  city: 'Mintaváros',
+  street: 'Minta utca 1.',
+  hours: [
+    { days: [1, 2, 3, 4, 5], opens: '08:00', closes: '16:00' },
+    { days: [6], opens: '09:00', closes: '12:00' },
+  ],
+};
 
 // A CSP az inline stílust csak akkor engedi, ha a hash-e szerepel az oldal szabályai között.
 const rules = [
@@ -34,88 +64,186 @@ Astro.csp?.insertStyleHash(`sha256-${hash}`);
   noindex
 >
   <style is:inline set:html={rules}></style>
-  <div class="section container ds">
-    <header class="stack">
-      <h1>Design system</h1>
-      <p class="lead">
-        Az értékek a src/styles/base/_tokens.scss fájlból jönnek. Itt látod egyben, mit változtat egy új szín vagy betű.
-        A keresők nem indexelik ezt az oldalt.
-      </p>
-    </header>
+  <Hero
+    title="Design system"
+    lead="Minden szín, méret és komponens egy oldalon. Itt látod egyben, mit változtat egy új márkaszín. A keresők nem indexelik."
+    image={sample1}
+    alt="Minta: egy ház vonalrajza"
+  >
+    <Fragment slot="actions">
+      <Button href="#komponensek" variant="on-brand">
+        Komponensek
+      </Button>
+      <Button href="#szinek" variant="on-brand-secondary">
+        Színek
+      </Button>
+    </Fragment>
+  </Hero>
 
-    <section class="stack">
-      <h2>Színek</h2>
-      <ul class="ds__colors">
-        {colors.map((name) => (
-          <li>
-            <span class={`ds__swatch ds-${name}`} />
-            --{name}
-          </li>
-        ))}
-      </ul>
-    </section>
+  <Section title="Színek" id="szinek" lead="src/styles/base/_tokens.scss">
+    <ul class="ds__colors">
+      {colors.map((name) => (
+        <li>
+          <span class={`ds__swatch ds-${name}`} />
+          --{name}
+        </li>
+      ))}
+    </ul>
+  </Section>
 
-    <section class="stack">
-      <h2>Betűméretek</h2>
-      <ul class="ds__list">
-        {sizes.map((name) => (
-          <li>
-            <span class={`ds__sample ds-${name}`}>Árvíztűrő tükörfúrógép</span> --{name}
-          </li>
-        ))}
-      </ul>
-    </section>
+  <Section title="Betűméretek" tone="surface">
+    <ul class="ds__list">
+      {sizes.map((name) => (
+        <li>
+          <span class={`ds__sample ds-${name}`}>Árvíztűrő tükörfúrógép</span> --{name}
+        </li>
+      ))}
+    </ul>
+  </Section>
 
-    <section class="stack">
-      <h2>Térközök</h2>
-      <ul class="ds__list">
-        {spaces.map((name) => (
-          <li>
-            <span class={`ds__bar ds-${name}`} /> --{name}
-          </li>
-        ))}
-      </ul>
-    </section>
+  <Section title="Térközök">
+    <ul class="ds__list">
+      {spaces.map((name) => (
+        <li>
+          <span class={`ds__bar ds-${name}`} /> --{name}
+        </li>
+      ))}
+    </ul>
+  </Section>
 
-    <section class="stack">
-      <h2>Gombok</h2>
-      <div class="ds__row">
-        <Button type="button">Elsődleges</Button>
-        <Button type="button" variant="secondary">
-          Másodlagos
-        </Button>
-        <Button type="button" disabled>
-          Letiltott
-        </Button>
-      </div>
-      <div class="ds__row ds__row--brand">
-        <Button type="button" variant="on-brand">
-          Márkaszínen
-        </Button>
-      </div>
-    </section>
+  <Section
+    title="Komponensek"
+    id="komponensek"
+    tone="surface"
+    lead="Alapelemek: src/components/ui/. Oldalszakaszok: src/components/sections/."
+  >
+    <h3>Button</h3>
+    <div class="ds__row">
+      <Button type="button">Elsődleges</Button>
+      <Button type="button" variant="secondary">
+        Másodlagos
+      </Button>
+      <Button type="button" disabled>
+        Letiltott
+      </Button>
+    </div>
+    <div class="ds__row ds__row--brand">
+      <Button type="button" variant="on-brand">
+        Márkaszínen
+      </Button>
+      <Button type="button" variant="on-brand-secondary">
+        Márkaszínen, másodlagos
+      </Button>
+    </div>
 
-    <section class="stack">
-      <h2>Űrlapelemek</h2>
-      <div class="ds__form">
-        <Field name="minta" label="Beviteli mező" placeholder="Minta szöveg" />
-        <Field name="hibas" label="Hibás mező" aria-invalid="true" value="nem jó érték" />
-        <Notice>Hibaüzenet: mi történt, és mit lehet tenni.</Notice>
-      </div>
-    </section>
+    <h3>Field és Notice</h3>
+    <div class="ds__form">
+      <Field name="minta" label="Beviteli mező" placeholder="Minta szöveg" />
+      <Field name="hibas" label="Hibás mező" aria-invalid="true" value="nem jó érték" />
+      <Notice>Hibaüzenet: mi történt, és mit lehet tenni.</Notice>
+    </div>
 
-    <section class="stack">
-      <h2>Cikklista</h2>
+    <h3>Breadcrumbs</h3>
+    <Breadcrumbs locale={defaultLocale} items={[{ label: 'Design system', href: designSystemPath }]} />
+  </Section>
+
+  <Section title="Card és CardGrid" lead="Szolgáltatásokhoz, szobákhoz, munkatársakhoz.">
+    <CardGrid>
+      <Card
+        title="Képpel és linkkel"
+        text="Az egész kártya kattintható."
+        image={sample2}
+        alt=""
+        href={routes.contact[defaultLocale]}
+      />
+      <Card title="Ikonnal" text="Az ikonkészlet az Icon.astro fájlban bővíthető." icon="check" />
+      <Card title="Keret nélkül" text='A variant="plain" változat.' icon="clock" variant="plain" />
+    </CardGrid>
+  </Section>
+
+  <Section tone="surface">
+    <Split title="Split: kép és szöveg" image={sample3} alt="Minta: hullámvonalak" reverse>
+      <p>Nagy képernyőn egymás mellett, mobilon egymás alatt. A reverse tulajdonsággal a kép balra kerül.</p>
+      <Button href={routes.contact[defaultLocale]} variant="secondary">
+        Kapcsolat
+      </Button>
+    </Split>
+  </Section>
+
+  <Section title="Steps" lead="Folyamat, ahol számít a sorrend.">
+    <Steps
+      items={[
+        { title: 'Beállítás', text: 'Név, domain, nyelvek és márkaszín a varázslóban.' },
+        { title: 'Tartalom', text: 'Szövegek és képek a mintaadatok helyére.' },
+        { title: 'Élesítés', text: 'A check:launch lista kiürítése után.' },
+      ]}
+    />
+  </Section>
+
+  <Section title="Stats" tone="surface" lead="Kiemelt számok. A minta a sablon valós adatait mutatja.">
+    <Stats
+      items={[
+        { value: String(colors.length), label: 'színtoken' },
+        { value: String(spaces.length), label: 'térköz' },
+        { value: String(sizes.length), label: 'betűméret' },
+      ]}
+    />
+  </Section>
+
+  <Section title="Faq">
+    <Faq
+      items={[
+        { question: 'Kell hozzá JavaScript?', answer: 'Nem, a böngésző saját lenyitható elemére épül.' },
+        {
+          question: 'Megtalálja az oldalon belüli keresés?',
+          answer: 'Az újabb böngészőkben igen, a csukott választ is kinyitja.',
+        },
+      ]}
+    />
+  </Section>
+
+  <Section title="Gallery" tone="surface" lead="Kattintásra nagyít, Esc-re bezár.">
+    <Gallery
+      locale={defaultLocale}
+      id="minta-galeria"
+      images={[
+        { src: sample1, alt: 'Minta: egy ház vonalrajza' },
+        { src: sample2, alt: 'Minta: egy alaprajz' },
+        { src: sample3, alt: 'Minta: hullámvonalak' },
+      ]}
+    />
+  </Section>
+
+  <Section title="Logos">
+    <Logos
+      items={[
+        { src: sample1, alt: 'Első mintapartner' },
+        { src: sample2, alt: 'Második mintapartner' },
+        { src: sample3, alt: 'Harmadik mintapartner' },
+      ]}
+    />
+  </Section>
+
+  <Section title="ContactDetails" tone="surface" lead="A valós adatok a site.json fájlból jönnek, ez itt minta.">
+    <ContactDetails locale={defaultLocale} organization={organization} />
+  </Section>
+
+  {posts.length > 0 && (
+    <Section title="PostList">
       <PostList posts={posts} locale={defaultLocale} heading="h3" />
-    </section>
-  </div>
+    </Section>
+  )}
+
+  <Cta
+    title="Cta: egyetlen teendő"
+    text="Az oldal végére, a lábléc fölé."
+    href={routes.contact[defaultLocale]}
+    label="Kapcsolat"
+  />
 </BaseLayout>
 
 <style lang="scss">
   .ds {
-    display: grid;
-    gap: var(--space-2xl);
-
     &__colors {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));

@@ -2,12 +2,12 @@
  * Az elkészült oldal ellenőrzése (dist/): belső linkek, hreflang-párok, kötelező fejlécadatok.
  * A --launch kapcsolóval azt is felsorolja, mi maradt még mintaadat élesítés előtt.
  */
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PLACEHOLDER } from './setup/images.mjs';
 
 const DIST = 'dist';
-const DEFAULT_OG_HASH = 'ee6cca8875c6db9f096aaa5f8785452fd9bac38c516c37c7f57fa956bddf0e98';
+const MAX_IMAGE_KB = 400;
 const launch = process.argv.includes('--launch');
 const problems = [];
 
@@ -63,18 +63,35 @@ for (const [path, html] of pages) {
   }
 }
 
+for (const { path, img } of [...pages].flatMap(([path, html]) => tags(html, 'img').map((img) => ({ path, img })))) {
+  if (!/\salt(=|\s|>)/.test(img)) problems.push(`${path}: kép alt szöveg nélkül`);
+  if (!attr(img, 'width') || !attr(img, 'height'))
+    problems.push(`${path}: kép méret nélkül, betöltéskor ugrana az oldal`);
+}
+
+for (const entry of readdirSync(DIST, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !/\.(png|jpe?g|webp|avif|gif)$/i.test(entry.name)) continue;
+  const file = join(entry.parentPath, entry.name);
+  const size = Math.round(statSync(file).size / 1024);
+  if (size > MAX_IMAGE_KB) problems.push(`${file}: túl nagy kép (${size} kB, legfeljebb ${MAX_IMAGE_KB} kB lehet)`);
+}
+
 if (launch) {
   if (existsSync('.env')) process.loadEnvFile('.env');
-  if (pages.get('/')?.includes('https://example.com')) problems.push('src/config/site.ts: az url még example.com');
+  if (pages.get('/')?.includes('https://example.com')) problems.push('src/config/site.json: az url még example.com');
   if (/content="Astro Starter"/.test(pages.get('/') ?? ''))
-    problems.push('src/config/site.ts: a name még Astro Starter');
+    problems.push('src/config/site.json: a name még Astro Starter');
   for (const [path, html] of pages) {
     const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
     if (/\[[^\]\n]+\]/.test(text)) problems.push(`${path}: kitöltetlen [szögletes zárójeles] rész`);
     if (/Ez egy mintacikk|This is a sample article/.test(text)) problems.push(`${path}: mintacikk`);
   }
-  const hash = createHash('sha256').update(readFileSync('public/og.png')).digest('hex');
-  if (hash === DEFAULT_OG_HASH) problems.push('public/og.png: még a sablon megosztási képe');
+  for (const file of ['og.png', 'apple-touch-icon.png', 'favicon.svg']) {
+    if (readFileSync(join('public', file)).includes(PLACEHOLDER)) problems.push(`public/${file}: még helykitöltő kép`);
+  }
+  if (/<h1[^>]*>\s*(Kész alap az új Astro oldaladhoz|A ready base)/.test(pages.get('/') ?? '')) {
+    problems.push('/: a kezdőlap még a sablon szövege');
+  }
   for (const key of ['RESEND_API_KEY', 'CONTACT_FROM', 'CONTACT_TO']) {
     if (!process.env[key])
       problems.push(`${key}: itt nincs beállítva; élesben a Netlify környezeti változói közé kell`);

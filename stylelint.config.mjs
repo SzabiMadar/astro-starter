@@ -20,6 +20,10 @@ export default {
       },
       { message: 'Nyers érték helyett tokent használj (--space-*, --fs-*, --radius-*, --dur-*).' },
     ],
+    'selector-class-pattern': [
+      '^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$',
+      { resolveNestedSelectors: true, message: 'BEM osztálynév kell: blokk, blokk__elem, blokk--valtozat.' },
+    ],
     'scss/at-rule-no-unknown': true,
   },
 };

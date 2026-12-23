@@ -26,6 +26,9 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
 
+  // Minden <Image> alapból reszponzív: több méretben készül el, és nem nő a helyénél nagyobbra.
+  image: { layout: 'constrained', responsiveStyles: true },
+
   integrations: [mdx(), sitemap({ filter: (url) => isListed(new URL(url).pathname) })],
 
   env: {
