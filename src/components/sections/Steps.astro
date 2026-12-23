@@ -1,0 +1,57 @@
+---
+/** Számozott folyamat. Csak valódi sorrendhez; felsoroláshoz CardGrid való. */
+interface Props {
+  items: { title: string; text: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="steps">
+  {items.map(({ title, text }) => (
+    <li class="steps__item">
+      <h3 class="steps__title">{title}</h3>
+      <p class="steps__text">{text}</p>
+    </li>
+  ))}
+</ol>
+
+<style lang="scss">
+  .steps {
+    display: grid;
+    gap: var(--space-lg);
+    width: 100%;
+    max-width: var(--width-text);
+    counter-reset: step;
+
+    &__item {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      column-gap: var(--space-md);
+      counter-increment: step;
+
+      &::before {
+        content: counter(step);
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        align-self: start;
+        height: 3rem;
+        font-size: var(--fs-lg);
+        font-weight: var(--fw-bold);
+        color: var(--on-accent);
+        background: var(--accent);
+        border-radius: var(--radius-sm);
+      }
+    }
+
+    &__title {
+      font-size: var(--fs-lg);
+    }
+
+    &__text {
+      grid-column: 2;
+      color: var(--text-muted);
+    }
+  }
+</style>

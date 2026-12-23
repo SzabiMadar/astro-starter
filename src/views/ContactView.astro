@@ -1,0 +1,41 @@
+---
+import ContactDetails from '@/components/sections/ContactDetails.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import { site } from '@/config/site';
+import { localeOfPath, routes, useTranslations } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = useTranslations(locale).contact;
+const hasForm = site.features.contactForm;
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.title}
+  description={hasForm ? t.description : t.leadWithoutForm}
+  alternates={routes.contact}
+>
+  <div class="section container stack">
+    <h1>{t.title}</h1>
+    <p class="lead">{hasForm ? t.lead : t.leadWithoutForm}</p>
+    <div class:list={['contact', { 'contact--split': hasForm }]}>
+      {hasForm && <ContactForm locale={locale} />}
+      <ContactDetails locale={locale} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style lang="scss">
+  .contact {
+    display: grid;
+    gap: var(--space-2xl);
+    width: 100%;
+
+    &--split {
+      @include from($bp-lg) {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+  }
+</style>

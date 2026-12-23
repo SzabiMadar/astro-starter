@@ -1,0 +1,18 @@
+---
+import Button from '@/components/ui/Button.astro';
+import { localeOfPath, routes, useTranslations } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = useTranslations(locale).thanks;
+---
+
+<BaseLayout locale={locale} title={t.title} description={t.description} alternates={routes.thanks} noindex>
+  <div class="section container stack">
+    <h1>{t.title}</h1>
+    <p class="lead">{t.text}</p>
+    <Button href={routes.home[locale]} variant="secondary">
+      {t.back}
+    </Button>
+  </div>
+</BaseLayout>

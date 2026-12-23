@@ -1,0 +1,46 @@
+---
+import { routes, useTranslations, type Locale } from '@/i18n';
+import { breadcrumbSchema, serializeSchema } from '@/lib/schema';
+
+/** Morzsamenü a keresőknek szóló adattal együtt. A kezdőlapot magától az elejére teszi. */
+interface Props {
+  locale: Locale;
+  items: { label: string; href: string }[];
+}
+
+const { locale, items } = Astro.props;
+const t = useTranslations(locale).nav;
+const trail = [{ label: t.home, href: routes.home[locale] }, ...items];
+---
+
+<nav aria-label={t.breadcrumbs}>
+  <ol class="breadcrumbs">
+    {trail.map(({ label, href }, index) => (
+      <li class="breadcrumbs__item">
+        <a class="breadcrumbs__link" href={href} aria-current={index === trail.length - 1 ? 'page' : undefined}>
+          {label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" is:inline set:html={serializeSchema([breadcrumbSchema(trail)])} />
+<style lang="scss">
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+    font-size: var(--fs-sm);
+
+    &__item + &__item::before {
+      content: '/' / '';
+      margin-right: var(--space-xs);
+      color: var(--text-muted);
+    }
+
+    &__link[aria-current] {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+  }
+</style>

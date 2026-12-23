@@ -1,52 +1,60 @@
 ---
-import SEO from "@components/SEO.astro";
+import '@/styles/global.scss';
+import type { ComponentProps } from 'astro/types';
+import { Font } from 'astro:assets';
+import Footer from '@/components/layout/Footer.astro';
+import Header from '@/components/layout/Header.astro';
+import Seo from '@/components/seo/Seo.astro';
+import { site } from '@/config/site';
+import { useTranslations } from '@/i18n';
 
-interface BaseLayoutProps {
-  title: string;
-  description: string;
-  keywords?: string;
-  image?: string;
-  author?: string;
-  url?: string;
-  addressLocality?: string;
-  addressRegion?: string;
-  postalCode?: string;
-  streetAddress?: string;
-  telephone?: string;
-}
+type Props = ComponentProps<typeof Seo>;
 
-const {
-  title,
-  description,
-  keywords = "default keywords here",
-  image = "/seo/default-og-image.jpg",
-  author = "Astro Starter",
-  url = "https://example.com",
-  addressLocality = "Default City",
-  addressRegion = "Default Region",
-  postalCode = "00000",
-  streetAddress = "Default Street 1",
-  telephone = "+36 1 234 5678",
-} = Astro.props as Required<BaseLayoutProps>;
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
 ---
 
-<html>
+<!doctype html>
+<html lang={locale} data-scheme={site.colorScheme}>
   <head>
-    <SEO
-      title={title}
-      description={description}
-      keywords={keywords}
-      image={image}
-      author={author}
-      url={url}
-      addressLocality={addressLocality}
-      addressRegion={addressRegion}
-      postalCode={postalCode}
-      streetAddress={streetAddress}
-      telephone={telephone}
-    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content={site.colorScheme} />
+    <Font cssVariable="--font-base" preload />
+    <Seo {...Astro.props} />
   </head>
   <body>
-    <slot />
+    <a class="skip" href="#main">
+      {t.nav.skip}
+    </a>
+    <Header locale={locale} alternates={alternates} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
   </body>
 </html>
+
+<style lang="scss">
+  main {
+    flex: 1;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .skip {
+    position: absolute;
+    inset: var(--space-xs) auto auto var(--space-xs);
+    z-index: var(--z-skip);
+    padding: var(--space-xs) var(--space-md);
+    color: var(--on-accent);
+    background: var(--accent);
+    border-radius: var(--radius-sm);
+
+    &:not(:focus) {
+      @include sr-only;
+    }
+  }
+</style>

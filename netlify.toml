@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build && npm run check:dist"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# A /_astro/ alatti fájlok neve tartalmi hash: ugyanazon a néven sosem változnak.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# A script-src és a style-src oldalanként, hash-ekkel a HTML-ben van (astro.config.ts).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

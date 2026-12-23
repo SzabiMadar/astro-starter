@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+/** Kép és szöveg egymás mellett, mobilon egymás alatt. A szöveg a komponens tartalma. */
+interface Props {
+  title: string;
+  image: ImageMetadata;
+  alt: string;
+  /** Nagy képernyőn a kép kerül balra. */
+  reverse?: boolean;
+}
+
+const { title, image, alt, reverse = false } = Astro.props;
+---
+
+<div class:list={['split', { 'split--reverse': reverse }]}>
+  <div class="split__copy">
+    <h2>{title}</h2>
+    <slot />
+  </div>
+  <Image class="split__image" src={image} alt={alt} width={800} />
+</div>
+
+<style lang="scss">
+  .split {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+    width: 100%;
+
+    @include from($bp-md) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2xl);
+    }
+
+    &__copy {
+      display: grid;
+      gap: var(--space-md);
+      justify-items: start;
+    }
+
+    &__image {
+      border-radius: var(--radius-md);
+    }
+
+    &--reverse &__image {
+      @include from($bp-md) {
+        order: -1;
+      }
+    }
+  }
+</style>

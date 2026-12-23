@@ -1,0 +1,38 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+/** Partnerek vagy referenciák logói. Az `alt` a cég neve. */
+interface Props {
+  items: { src: ImageMetadata; alt: string; href?: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="logos">
+  {items.map(({ src, alt, href }) => {
+    const Wrapper = href ? 'a' : 'span';
+    return (
+      <li>
+        <Wrapper href={href}>
+          <Image class="logos__image" src={src} alt={alt} height={96} />
+        </Wrapper>
+      </li>
+    );
+  })}
+</ul>
+
+<style lang="scss">
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-lg) var(--space-2xl);
+
+    &__image {
+      width: auto;
+      height: 3rem;
+    }
+  }
+</style>

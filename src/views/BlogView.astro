@@ -1,0 +1,18 @@
+---
+import PostList from '@/components/blog/PostList.astro';
+import { localeOfPath, routes, useTranslations } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPosts } from '@/lib/content';
+
+const locale = localeOfPath(Astro.url.pathname);
+const t = useTranslations(locale).blog;
+const posts = await getPosts(locale);
+---
+
+<BaseLayout locale={locale} title={t.title} description={t.description} alternates={routes.blog}>
+  <div class="section container stack">
+    <h1>{t.title}</h1>
+    <p class="lead">{t.description}</p>
+    {posts.length > 0 ? <PostList posts={posts} locale={locale} /> : <p>{t.empty}</p>}
+  </div>
+</BaseLayout>

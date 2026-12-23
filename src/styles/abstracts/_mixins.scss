@@ -1,0 +1,22 @@
+// Ez a fájl minden .astro <style lang="scss"> blokkban automatikusan elérhető (astro.config.ts).
+
+@mixin from($breakpoint) {
+  @media (width >= #{$breakpoint}) {
+    @content;
+  }
+}
+
+@mixin below($breakpoint) {
+  @media (width < #{$breakpoint}) {
+    @content;
+  }
+}
+
+@mixin sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

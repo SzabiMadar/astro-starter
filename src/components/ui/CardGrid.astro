@@ -1,0 +1,16 @@
+---
+/** Kártyák rácsa: annyi oszlop, amennyi kényelmesen elfér. A tartalma Card komponens. */
+---
+
+<div class="card-grid">
+  <slot />
+</div>
+
+<style lang="scss">
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-xl) var(--space-lg);
+    width: 100%;
+  }
+</style>

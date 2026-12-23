@@ -1,0 +1,138 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Field from '@/components/ui/Field.astro';
+import Notice from '@/components/ui/Notice.astro';
+import { routes, useTranslations, type Locale } from '@/i18n';
+import { HONEYPOT } from '@/lib/contact';
+import { findPage, pagePath } from '@/lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale).contact;
+const privacy = await findPage(locale, 'privacy');
+---
+
+<form
+  class="form"
+  method="post"
+  action="/api/contact/"
+  data-contact-form
+  data-thanks={routes.thanks[locale]}
+  data-server-error={t.errors.server}
+  data-sending={t.sending}
+>
+  <input type="hidden" name="locale" value={locale} />
+  <Field name="name" label={t.name} autocomplete="name" maxlength={100} required />
+  <Field name="email" label={t.email} type="email" autocomplete="email" maxlength={254} required />
+  <Field name="message" label={t.message} multiline minlength={10} maxlength={5000} required />
+
+  <div class="form__trap" aria-hidden="true">
+    <label for={HONEYPOT}>{t.honeypot}</label>
+    <input id={HONEYPOT} name={HONEYPOT} tabindex="-1" autocomplete="off" />
+  </div>
+
+  {privacy && (
+    <p class="form__privacy">
+      {t.privacyBefore} <a href={pagePath(privacy)}>{privacy.data.title}</a>
+    </p>
+  )}
+
+  {/* JavaScript nélkül az API a #invalid vagy #server címre irányít vissza, és a :target mutatja a hibát. */}
+  <Notice id="invalid" class="form__fallback">
+    {t.errors.invalid}
+  </Notice>
+  <Notice id="server" class="form__fallback">
+    {t.errors.server}
+  </Notice>
+  <Notice role="alert" data-form-error hidden />
+
+  <Button type="submit">{t.submit}</Button>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const notice = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const idleLabel = button.textContent;
+
+    const showFieldErrors = (fields: Record<string, string>) => {
+      for (const slot of form.querySelectorAll<HTMLElement>('[data-error-for]')) {
+        const name = slot.dataset.errorFor!;
+        const message = fields[name] ?? '';
+        slot.textContent = message;
+        form.querySelector(`[name="${name}"]`)?.setAttribute('aria-invalid', String(Boolean(message)));
+      }
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    };
+
+    const showError = (message: string) => {
+      notice.textContent = message;
+      notice.hidden = false;
+    };
+
+    const setBusy = (busy: boolean) => {
+      button.disabled = busy;
+      button.textContent = busy ? form.dataset.sending! : idleLabel;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      notice.hidden = true;
+      showFieldErrors({});
+      setBusy(true);
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const result = await response.json();
+        if (result.ok) {
+          location.assign(form.dataset.thanks!);
+          return;
+        }
+        showError(result.message);
+        showFieldErrors(result.fields ?? {});
+      } catch {
+        showError(form.dataset.serverError!);
+      }
+      setBusy(false);
+    });
+
+    // A „vissza” gombbal újra megnyíló oldalon ne maradjon letiltva a gomb.
+    addEventListener('pageshow', () => setBusy(false));
+  }
+</script>
+
+<style lang="scss">
+  .form {
+    display: grid;
+    gap: var(--space-lg);
+    justify-items: start;
+    width: 100%;
+    max-width: var(--width-text);
+
+    > :global(.field) {
+      width: 100%;
+    }
+
+    &__trap {
+      @include sr-only;
+    }
+
+    &__privacy {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+
+    // A két tartalék hibaüzenet csak akkor látszik, ha a cím rá mutat.
+    :global(.form__fallback:not(:target)) {
+      display: none;
+    }
+  }
+</style>

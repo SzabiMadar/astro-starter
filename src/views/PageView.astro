@@ -1,0 +1,37 @@
+---
+import type { GetStaticPathsOptions } from 'astro';
+import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import { localeOfPath, useTranslations, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { pagePaths } from '@/lib/content';
+import { formatDate } from '@/lib/format';
+
+export const getStaticPaths = ({ routePattern }: GetStaticPathsOptions) => pagePaths(localeOfPath(routePattern));
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { page, alternates } = Astro.props;
+const locale = localeOfPath(Astro.url.pathname);
+const { title, description, updated } = page.data;
+const { Content } = await render(page);
+---
+
+<BaseLayout locale={locale} title={title} description={description} alternates={alternates}>
+  <article class="section container stack">
+    <Breadcrumbs locale={locale} items={[{ label: title, href: Astro.url.pathname }]} />
+    <h1>{title}</h1>
+    {updated && (
+      <p>
+        {useTranslations(locale).blog.updated}{' '}
+        <time datetime={updated.toISOString()}>{formatDate(updated, locale)}</time>
+      </p>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

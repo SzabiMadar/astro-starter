@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      # Tájékoztató lépés: a külső ajánlások frissülése ne állítsa meg a munkát.
+      - run: npm run guidance -- legacy-scan src
+        continue-on-error: true
+
+  # Csak a sablon saját repójában fut: a varázsló minden változata működő projektet ad.
+  setup:
+    if: github.repository == 'SzabiMadar/astro-starter'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {
+              languages: '["hu","en"]',
+              contactForm: false,
+              blog: true,
+              designSystem: true,
+              brand: '#ffd400',
+              corners: sharp,
+            }
+          - {
+              languages: '["hu"]',
+              contactForm: true,
+              blog: false,
+              designSystem: true,
+              brand: '#0f766e',
+              corners: round,
+            }
+          - {
+              languages: '["hu"]',
+              contactForm: false,
+              blog: false,
+              designSystem: false,
+              brand: '#b45309',
+              corners: soft,
+            }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          cat > /tmp/answers.json <<'JSON'
+          {
+            "name": "Próba Kft.",
+            "url": "https://proba.example",
+            "colorScheme": "light dark",
+            "languages": ${{ matrix.languages }},
+            "features": {
+              "contactForm": ${{ matrix.contactForm }},
+              "blog": ${{ matrix.blog }},
+              "designSystem": ${{ matrix.designSystem }}
+            },
+            "organization": { "type": "LocalBusiness", "email": "info@proba.example", "phone": "+36 1 234 5678" },
+            "brand": "${{ matrix.brand }}",
+            "corners": "${{ matrix.corners }}"
+          }
+          JSON
+          npm run setup -- --answers /tmp/answers.json
+      - run: npm run verify

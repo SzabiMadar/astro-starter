@@ -1,24 +1,12 @@
-# build output
 dist/
-# generated types
 .astro/
-
-# dependencies
+.netlify/
 node_modules/
-
-# logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-
-# environment variables
 .env
-.env.production
-
-# macOS-specific files
+.env.*
+!.env.example
+*.log
 .DS_Store
-
-# jetbrains setting folder
 .idea/
+test-results/
+.setup-skipped

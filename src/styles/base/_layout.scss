@@ -1,0 +1,30 @@
+@use '../abstracts' as *;
+
+// Elrendezési segédek. Minden más stílus a saját komponensében van.
+
+.container {
+  width: 100%;
+  max-width: calc(var(--width-page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--space-section);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+}
+
+.lead {
+  max-width: var(--width-text);
+  font-size: var(--fs-lg);
+  color: var(--text-muted);
+}
+
+.sr-only {
+  @include sr-only;
+}

@@ -1,0 +1,57 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** Címkézett beviteli mező, helyet hagy a mezőszintű hibának (id: <name>-error). */
+type Props = { name: string; label: string } & (
+  ({ multiline: true } & HTMLAttributes<'textarea'>) | ({ multiline?: false } & HTMLAttributes<'input'>)
+);
+
+const { name, label, multiline, ...rest } = Astro.props;
+const Tag = multiline ? 'textarea' : 'input';
+---
+
+<div class="field">
+  <label class="field__label" for={name}>
+    {label}
+  </label>
+  <Tag class="field__control" id={name} name={name} aria-describedby={`${name}-error`} {...rest} />
+  <p class="field__error" id={`${name}-error`} data-error-for={name}></p>
+</div>
+
+<style lang="scss">
+  .field {
+    display: grid;
+    gap: var(--space-2xs);
+
+    &__label {
+      font-weight: var(--fw-medium);
+    }
+
+    &__control {
+      width: 100%;
+      min-height: 3rem;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--bg);
+      border: 1px solid var(--control);
+      border-radius: var(--radius-sm);
+
+      &:is(textarea) {
+        min-height: 10rem;
+        resize: vertical;
+      }
+
+      &[aria-invalid='true'] {
+        border-color: var(--danger);
+      }
+    }
+
+    &__error {
+      font-size: var(--fs-sm);
+      color: var(--danger);
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+/** Lenyitható kérdések JavaScript nélkül. Az oldalon belüli keresés a csukott választ is megtalálja. */
+interface Props {
+  items: { question: string; answer: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {items.map(({ question, answer }) => (
+    <details class="faq__item">
+      <summary class="faq__question">{question}</summary>
+      <p class="faq__answer">{answer}</p>
+    </details>
+  ))}
+</div>
+
+<style lang="scss">
+  .faq {
+    width: 100%;
+    max-width: var(--width-text);
+    border-bottom: 1px solid var(--line);
+    interpolate-size: allow-keywords;
+
+    &__item {
+      border-top: 1px solid var(--line);
+
+      @media (prefers-reduced-motion: no-preference) {
+        &::details-content {
+          block-size: 0;
+          overflow: clip;
+          transition:
+            block-size var(--dur-base) var(--ease),
+            content-visibility var(--dur-base) allow-discrete;
+        }
+
+        &[open]::details-content {
+          block-size: auto;
+        }
+      }
+    }
+
+    &__question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-block: var(--space-md);
+      font-weight: var(--fw-medium);
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: '+' / '';
+        flex: none;
+        font-size: var(--fs-xl);
+        line-height: 1;
+        color: var(--accent);
+        transition: rotate var(--dur-base) var(--ease);
+      }
+
+      &:hover {
+        color: var(--accent);
+      }
+    }
+
+    &__item[open] &__question::after {
+      rotate: 45deg;
+    }
+
+    &__answer {
+      padding-bottom: var(--space-lg);
+      color: var(--text-muted);
+    }
+  }
+</style>

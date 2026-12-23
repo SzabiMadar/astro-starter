@@ -1,0 +1,64 @@
+// Markdownból generált szöveg (cikkek, adatkezelés).
+
+.prose {
+  max-width: var(--width-text);
+
+  > * + * {
+    margin-top: var(--space-md);
+  }
+
+  > :is(h2, h3) {
+    margin-top: var(--space-xl);
+  }
+
+  h2 {
+    font-size: var(--fs-xl);
+  }
+
+  :is(ul, ol) {
+    padding-left: var(--space-lg);
+  }
+
+  li + li {
+    margin-top: var(--space-xs);
+  }
+
+  blockquote {
+    padding: var(--space-md) var(--space-lg);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+  }
+
+  img {
+    border-radius: var(--radius-md);
+  }
+
+  :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    padding: var(--space-md);
+    // Tördelés vízszintes görgetés helyett: így egérrel, ujjal és billentyűzettel is végigolvasható.
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-wrap: anywhere;
+  }
+
+  :is(th, td) {
+    padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+}

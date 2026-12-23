@@ -1,0 +1,93 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import { useTranslations, type Locale } from '@/i18n';
+
+/** Képrács, kattintásra nagyítással. JavaScript nélkül, popoverrel: Esc és kívülre kattintás is zárja. */
+interface Props {
+  locale: Locale;
+  /** Az oldalon egyedi azonosító, ebből készül a nagyított képek azonosítója. */
+  id: string;
+  images: { src: ImageMetadata; alt: string }[];
+}
+
+const { locale, id, images } = Astro.props;
+const t = useTranslations(locale).gallery;
+---
+
+<ul class="gallery">
+  {images.map(({ src, alt }, index) => (
+    <li>
+      <button class="gallery__open" type="button" popovertarget={`${id}-${index}`} aria-label={`${t.enlarge}: ${alt}`}>
+        <Image class="gallery__thumb" src={src} alt="" width={640} height={480} fit="cover" />
+      </button>
+      <div class="gallery__viewer" id={`${id}-${index}`} popover role="dialog" aria-label={alt}>
+        <Image class="gallery__image" src={src} alt={alt} width={1600} fetchpriority="low" />
+        <button class="gallery__close" type="button" popovertarget={`${id}-${index}`} popovertargetaction="hide">
+          <Icon name="close" />
+          {t.close}
+        </button>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style lang="scss">
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-md);
+    width: 100%;
+
+    &__open {
+      display: block;
+      width: 100%;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: var(--radius-md);
+      cursor: zoom-in;
+    }
+
+    &__thumb {
+      width: 100%;
+      border-radius: var(--radius-md);
+    }
+
+    &__viewer {
+      width: fit-content;
+      max-width: min(100rem, 100vw - 2 * var(--space-md));
+      max-height: 100dvh;
+      margin: auto;
+      padding: var(--space-md);
+      color: var(--text);
+      background: var(--bg);
+      border: 0;
+      border-radius: var(--radius-md);
+
+      &::backdrop {
+        background: var(--scrim);
+      }
+    }
+
+    &__image {
+      width: auto;
+      max-height: calc(100dvh - 8rem);
+      object-fit: contain;
+    }
+
+    &__close {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 3rem;
+      margin-top: var(--space-xs);
+      padding-inline: 0;
+      font-weight: var(--fw-medium);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+  }
+</style>
